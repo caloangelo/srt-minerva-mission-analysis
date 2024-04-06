@@ -1,3 +1,4 @@
+
 from time import process_time, time
 import datetime
 from rocketpy import Environment, SolidMotor, Rocket, Flight
@@ -9,6 +10,7 @@ import matplotlib.pyplot as plt
 from motors.motors_used import L1350, K1085, K735
 from Funzionators import OrkDecoder as od
 import os
+import warnings 
 
 
 def flight_settings(analysis_parameters, total_number):
@@ -166,11 +168,15 @@ Incognita: perche non trova attributo dry_inertia
 impulso motore?
 """
 
+filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+#print(filepath)
 
-motor = K1085
+number_of_simulations = 1000 #range 5000-50000
+
+motor = K735
 Minerva_inertia = (4.078, 4.078, 0.015)
-power_off_drag_rocket = "drag/cd_minerva.csv"
-power_on_drag_rocket = "drag/cd_minerva.csv"
+power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
+power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 altitude_ejection_main = 350
 buttons_position_Minerva = (0.224, -0.93, 30) #upper, lower, angular
 fins_number = 4
@@ -180,9 +186,8 @@ total_airbrakes_deployment = None ### CONTROLLER FUNCTION DA PROGRAMMARE(ora non
 # None: simula il deployment variabile,
 # 0: aerofreni totalmente retratti per tutta la simulazione
 # 1: aerofreni totalmente estratti per tutta la simulazione
-filename = "dispersion_analysis_outputs/minerva"
-number_of_simulations = 100 #range 5000-50000
 
+filename = filepath + "dispersion_analysis_outputs/minerva"
 
 ### PARAMETRI D'ANALISI ###
 '''
@@ -276,7 +281,7 @@ analysis_parameters = {
 ### ENVIRONMENT ###
 tomorrow = datetime.date.today() + datetime.timedelta(days=1)
 Env = Environment(date=(tomorrow.year, tomorrow.month, tomorrow.day, 12), latitude=41.8100710357961, longitude=14.0538110826444)
-Env.set_elevation(1197.2)
+Env.set_elevation(1415)
 Env.max_expected_height = 2500
 Env.set_atmospheric_model(type='Forecast', file='GFS')
 
@@ -358,7 +363,16 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         buttons_position_Minerva[1],
         buttons_position_Minerva[2]
         )
-    Minerva.add_motor(Motor, position=0)
+    
+    # Try peerchè ogni tot da NaN
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    try:
+        Minerva.add_motor(Motor, position=0)
+    except ValueError:
+        print("NaN trovato, scarto e continuo")
+        continue
+    warnings.filterwarnings("default", category=RuntimeWarning)
+
     Minerva.power_off_drag *= setting["power_off_drag"]
     Minerva.power_on_drag *= setting["power_on_drag"]
     NoseCone = Minerva.add_nose(
@@ -392,7 +406,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         noise=noise_main,
     )
     air_brakes = Minerva.add_air_brakes(
-        drag_coefficient_curve="drag/cd_minerva+aerofreni.csv",
+        drag_coefficient_curve=filepath + "drag/cd_minerva+aerofreni.csv",
         controller_function=controller_function,
         sampling_rate=10,
         reference_area=None,
@@ -415,8 +429,9 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         )
         export_flight_data(setting, test_flight, process_time() - start_time)
     except Exception as E:
-        print(E)
+        #print(E)
         export_flight_error(setting)
+        continue
 
     # Register time
     # out.update(

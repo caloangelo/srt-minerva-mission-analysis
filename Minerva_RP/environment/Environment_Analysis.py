@@ -6,7 +6,6 @@ import numpy as np
 
 from Minerva_nominal import env 
 
-# Capire come scaricare e usare i dati da:
 # https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-single-levels?tab=form
 # https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-pressure-levels?tab=overview
 # rispettivamente per surface_data_file e pressure_data_file

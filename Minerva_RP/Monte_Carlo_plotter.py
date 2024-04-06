@@ -11,7 +11,11 @@ from IPython.display import display
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
-filename = "dispersion_analysis_outputs/minerva"
+import os
+
+filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+#print(filepath)
+filename = filepath + "dispersion_analysis_outputs/minerva"
 
 # Initialize variable to store all results
 dispersion_general_results = []
@@ -322,7 +326,7 @@ from imageio import imread
 from matplotlib.patches import Ellipse
 
 # Import background map
-img = imread("map/roccaraso.jpg")
+img = imread(filepath + "map/rampa_baita.jpg")
 
 # Retrieve dispersion data por apogee and impact XY position
 apogee_x = np.array(dispersion_results["apogee_x"])
