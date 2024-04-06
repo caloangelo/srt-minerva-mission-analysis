@@ -61,7 +61,7 @@ Env = Environment(
     longitude=14.0538110826444,
     #datum="WGS84",
 )
-Env.set_elevation(1197.2) # la calcola da lat,lon ma la metto per far girare offline
+Env.set_elevation(1415.0)
 # Env.set_atmospheric_model(
 #     type="custom_atmosphere",
 #     pressure=None, # None mette la International Standard Atmosphere
@@ -169,16 +169,21 @@ test_flight = Flight(
 ### PLOTS ###
 
 test_flight.export_kml(file_name="test_flight.kml")
+
 #Env.all_info()
+
 #air_brakes.all_info()
+
 #K1085.all_info()
 #L1350.all_info()
-#test_flight.all_info()
-#test_flight.info()
+
+test_flight.all_info()
+test_flight.info()
+
 #Minerva.draw()
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
 
 ### DATA EXTRACTION ###
 
-test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
+#test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)

@@ -6,8 +6,9 @@ from numpy.random import normal, choice
 from IPython.display import display
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from motors.motors_used import L1350, K1085
-from Funzionators import OrkDecoder_Main as od
+from motors.motors_used import L1350, K1085, K735
+from Funzionators import OrkDecoder as od
+import os
 
 
 def flight_settings(analysis_parameters, total_number):
