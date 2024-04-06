@@ -1,8 +1,10 @@
+
 from time import process_time, time
 from rocketpy import Environment, Rocket, SolidMotor, Flight
 import datetime
-from motors.motors_used import L1350,K1085
+from motors.motors_used import L1350,K1085, K735
 import Funzionators.OrkDecoder as od
+import os
 
 def controller_function(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
@@ -38,7 +40,7 @@ def controller_function(
     else:
         pass
 
-motor = K1085
+motor = K735
 total_airbrakes_deployment = None ### CONTROLLER FUNCTION ONGOING(not a necessity)
 # None: simulate variable and controlled deployment
 # 0: airbrakes totally retracted for the whole simulation 
@@ -84,9 +86,10 @@ cd_s_drogue_parachute = 0.8*0.2828
 noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
 
-
-power_off_drag_rocket = "drag/cd_minerva.csv"
-power_on_drag_rocket = "drag/cd_minerva.csv"
+filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+#print(filepath)
+power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
+power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 
 Minerva = Rocket(
     radius=od.Naso_aftradius, #OR
@@ -123,7 +126,7 @@ tail = Minerva.add_tail(
     position=od.Transizione_position 
 )  
 air_brakes = Minerva.add_air_brakes(
-    drag_coefficient_curve="drag/cd_minerva+aerofreni.csv",
+    drag_coefficient_curve=filepath + "drag/cd_minerva+aerofreni.csv",
     controller_function=controller_function,
     sampling_rate=10,
     reference_area=None,
@@ -178,4 +181,4 @@ print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total 
 
 ### DATA EXTRACTION ###
 
-test_flight.export_data('extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
+test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)

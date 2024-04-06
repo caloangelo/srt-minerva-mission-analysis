@@ -2,9 +2,11 @@
 from rocketpy import SolidMotor
 import os
 
-print(os.path.dirname(os.path.realpath(__file__)))
+filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+#print(filepath)
+
 L1350 = SolidMotor(
-    thrust_source="motors/Cesaroni_4263L1350-P.csv",
+    thrust_source=filepath + "Cesaroni_4263L1350-P.csv",
     dry_mass=1.546,
     dry_inertia=(0.125, 0.125, 0.002), #incognita 
     center_of_dry_mass_position=0.486/2 - 0.486/3,    #OR
@@ -24,7 +26,7 @@ L1350 = SolidMotor(
 )
 
 K1085 = SolidMotor(
-    thrust_source="motors/Cesaroni_2412K1085-P.csv",
+    thrust_source=filepath + "Cesaroni_2412K1085-P.csv",
     dry_mass=1.231,
     dry_inertia=(0.125, 0.125, 0.002), #incognita 
     center_of_dry_mass_position=0.486/2 - 0.486/3,    #OR
@@ -44,7 +46,7 @@ K1085 = SolidMotor(
 )
 
 K735 = SolidMotor(
-    thrust_source="motors/Cesaroni_1955K735-P.csv",
+    thrust_source=filepath + "Cesaroni_1955K735-P.csv",
     dry_mass=1.287,
     dry_inertia=(0.125, 0.125, 0.002), #incognita 
     center_of_dry_mass_position=0.486/2 - 0.486/3,    #OR
