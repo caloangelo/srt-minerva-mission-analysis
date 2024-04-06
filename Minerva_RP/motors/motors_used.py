@@ -1,6 +1,8 @@
 
 from rocketpy import SolidMotor
+import os
 
+print(os.path.dirname(os.path.realpath(__file__)))
 L1350 = SolidMotor(
     thrust_source="motors/Cesaroni_4263L1350-P.csv",
     dry_mass=1.546,

@@ -2,7 +2,7 @@ from time import process_time, time
 from rocketpy import Environment, Rocket, SolidMotor, Flight
 import datetime
 from motors.motors_used import L1350,K1085
-import Funzionators.OrkDecoder_Main as od
+import Funzionators.OrkDecoder as od
 
 def controller_function(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
@@ -78,7 +78,7 @@ Env.set_date(
 Minerva_mass = 7.430
 Minerva_inertia = (4.078, 4.078, 0.015)
 Rail_length, Inclination, Heading = 8, 85, 0
-buttons_position_Minerva = (1.4, 0.5, 45) #upper, lower, angular
+buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 cd_s_main_parachute = 0.8*3.0643
 cd_s_drogue_parachute = 0.8*0.2828
 noise_drogue = (0, 8.3, 0.5)
@@ -135,7 +135,7 @@ air_brakes = Minerva.add_air_brakes(
 main = Minerva.add_parachute( # 8m/s
     name="main",
     cd_s=cd_s_main_parachute, # cd_s è cd*area    #OR
-    trigger=350,      # ejection altitude in meters  
+    trigger=400,      # ejection altitude in meters  
     sampling_rate= 105,
     lag=2,
     noise=noise_main,
@@ -174,5 +174,8 @@ test_flight.export_kml(file_name="test_flight.kml")
 #test_flight.info()
 #Minerva.draw()
 
-
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
+
+### DATA EXTRACTION ###
+
+test_flight.export_data('extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
