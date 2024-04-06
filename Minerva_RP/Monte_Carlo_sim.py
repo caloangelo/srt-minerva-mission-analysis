@@ -171,7 +171,7 @@ impulso motore?
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 
-number_of_simulations = 1000 #range 5000-50000
+number_of_simulations = 10 #range 5000-50000
 
 motor = K735
 Minerva_inertia = (4.078, 4.078, 0.015)
@@ -247,13 +247,13 @@ analysis_parameters = {
     # Axial distance between rocket's center of dry mass and nearest point in its nose cone (m)
     "nose_distance_to_CM": (od.Naso_position, 0.001),
     # Fin span (m)
-    "fin_span": (od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_height, 0.0005),
+    "fin_span": (od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_height, 0.0005),
     # Fin root chord (m)
-    "fin_root_chord": (od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_rootchord, 0.0005),
+    "fin_root_chord": (od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_rootchord, 0.0005),
     # Fin tip chord (m)
-    "fin_tip_chord": (od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_tipchord, 0.0005),
+    "fin_tip_chord": (od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_tipchord, 0.0005),
     # Axial distance between rocket's center of dry mass and nearest point in its fin (m)
-    "fin_distance_to_CM": (od.Transizione_length+od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_rootchord+abs(od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_position), 0.001),
+    "fin_distance_to_CM": (od.Transizione_length+od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_rootchord+abs(od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_position), 0.001),
     # Launch and Environment Details - run help(Environment) and help(Flight) for more information
     # Launch rail inclination angle relative to the horizontal plane (degrees)
     "inclination": (85, 1),
@@ -312,7 +312,7 @@ initial_cpu_time = process_time()
 ### ITERATING OVER FLIGHT SETTINGS ###
 #out = display("Starting", display_id=True)
 
-
+print(' ') # per mandare a capi eventuali warning
 for setting in flight_settings(analysis_parameters, number_of_simulations):
     start_time = process_time()
     i += 1

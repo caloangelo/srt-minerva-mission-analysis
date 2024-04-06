@@ -410,13 +410,20 @@ ax.set_xlabel("East (m)")
 
 # Add background image to plot
 # You can translate the basemap by changing dx and dy (in meters)
-dx = 0
+# dx = 0
+# dy = 0
+# plt.imshow(img, zorder=0, extent=[-1000 - dx, 1000 - dx, -1000 - dy, 1000 - dy])
+# plt.axhline(0, color="black", linewidth=0.5)
+# plt.axvline(0, color="black", linewidth=0.5)
+# plt.xlim(-100, 700)
+# plt.ylim(-300, 300)
+dx = -300
 dy = 0
-plt.imshow(img, zorder=0, extent=[-1000 - dx, 1000 - dx, -1000 - dy, 1000 - dy])
+plt.imshow(img, zorder=0, extent=[-4096-dx,4096-dx,-2935-dy,2935-dy]) # in ordine inizio_x,fine_x,inizio_y,fine_y
 plt.axhline(0, color="black", linewidth=0.5)
 plt.axvline(0, color="black", linewidth=0.5)
-plt.xlim(-100, 700)
-plt.ylim(-300, 300)
+plt.xlim(-4096/2.5, 4096/2.5) # qua e in imshow extent è la dimensione dell'immagine/2 in pixel
+plt.ylim(-2935/2.5, 2935/2.5) # /2.5 per praticità
 
 # Save plot and show result
 plt.savefig(str(filename) + ".pdf", bbox_inches="tight", pad_inches=0)

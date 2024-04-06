@@ -77,7 +77,7 @@ Env.set_date(
 
 ### MINERVA ###
 
-Minerva_mass = 7.430
+Minerva_mass = 7.430 # without motor
 Minerva_inertia = (4.078, 4.078, 0.015)
 Rail_length, Inclination, Heading = 3, 87, 0
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
@@ -111,13 +111,13 @@ nose_cone = Minerva.add_nose(
     length=od.Naso_length, kind="lvhaack", position=od.Naso_position 
 ) 
 fin_set = Minerva.add_trapezoidal_fins( 
-    n=int(od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_fincount), 
-    root_chord=od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_rootchord,  
-    tip_chord=od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_tipchord,    
-    span=od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_height,     
-    position=od.Transizione_length+od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_rootchord+abs(od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_position),    
-    cant_angle=od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_cant, 
-    sweep_length=od.Corpo3_Pinne_trapezoidali_Pinne_trapezoidali_sweeplength, 
+    n=int(od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_fincount), 
+    root_chord=od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_rootchord,  
+    tip_chord=od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_tipchord,    
+    span=od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_height,     
+    position=od.Transizione_length+od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_rootchord+abs(od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_position),    
+    cant_angle=od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_cant, 
+    sweep_length=od.Corpo2_Pinne_trapezoidali_Pinne_trapezoidali_sweeplength, 
 ) 
 tail = Minerva.add_tail( 
     top_radius=od.Transizione_foreradius,
@@ -180,7 +180,7 @@ test_flight.export_kml(file_name="test_flight.kml")
 #test_flight.all_info()
 test_flight.info()
 
-#Minerva.draw()
+Minerva.draw()
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
 
