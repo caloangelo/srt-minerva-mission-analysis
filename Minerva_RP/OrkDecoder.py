@@ -121,8 +121,8 @@ def calculate_component_positions_reverse(component, current_position=0):
     return component_positions
 
 # Importa file XML
-#tree = ET.parse('ork/MINERVA_4pollici_07032024.ork')
-tree = ET.parse('../OpenRocket/EuRoC/MINERVA_4pollici_23032024_unzipped.ork')
+tree = ET.parse('ork/MINERVA_4pollici_07032024_funz_con_orkD.ork') # Roccaraso
+#tree = ET.parse('ork/MINERVA_4pollici_23032024_EUROC.ork') # EuRoC
 root = tree.getroot()
 
 # Estraggo geometria del razzo
