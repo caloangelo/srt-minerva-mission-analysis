@@ -64,3 +64,4 @@ K735 = SolidMotor(
     nozzle_position=0,  #OR
     coordinate_system_orientation="nozzle_to_combustion_chamber",
 )
+K735.total_impulse=1955.2

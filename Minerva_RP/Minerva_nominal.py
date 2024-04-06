@@ -48,7 +48,7 @@ total_airbrakes_deployment = None ### CONTROLLER FUNCTION ONGOING (not a necessi
 
 ### PROGRAMM START ###
 
-print('\033[92m'+"PROGRAMM RUNNING..."+'\033[0m')
+print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
 initial_wall_time = time()
 initial_cpu_time = process_time()
 
@@ -135,7 +135,7 @@ air_brakes = Minerva.add_air_brakes(
     override_rocket_drag=True, # se True il cd include razzo+aerofreni
     name="Minerva Air Brakes",
 )
-main = Minerva.add_parachute( # 8.753 m/s
+main = Minerva.add_parachute( # 8.753 m/s sotto a 9 m/s
     name="main",
     cd_s=cd_s_main_parachute, # cd_s è cd*area    #OR
     trigger=450,      # ejection altitude in meters  
@@ -143,7 +143,7 @@ main = Minerva.add_parachute( # 8.753 m/s
     lag=2,
     noise=noise_main,
 )
-drogue = Minerva.add_parachute( # 25.3 m/s
+drogue = Minerva.add_parachute( # 25.3 m/s sotto a 25 m/s
     name="drogue",
     cd_s=cd_s_drogue_parachute,   #OR
     trigger='apogee',  # ejection at apogee
@@ -180,7 +180,7 @@ test_flight.export_kml(file_name="test_flight.kml")
 #test_flight.all_info()
 test_flight.info()
 
-Minerva.draw()
+#Minerva.draw()
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
 
