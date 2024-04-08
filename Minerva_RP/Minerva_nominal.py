@@ -55,7 +55,7 @@ initial_cpu_time = process_time()
 
 ### ENVIRONMENT ###
 
-date=datetime.datetime.utcnow()
+date=datetime.datetime.utcnow() #non cambiare
 
 Env = Environment(
     latitude=41.8100710357961,
@@ -65,12 +65,12 @@ Env = Environment(
 )
 Env.set_elevation(1197.2) # la calcola da lat,lon ma la metto per far girare offline
 
-model_env = 1 #se 1 GFS se 2 custom atmosphere
+model_env = 1 
 if model_env == 1:
     # Tomorrow's date in year, month, day, hour UTC format
     Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
 elif model_env == 2:
-    date = datetime.datetime(2024, 4, 5, 18)
+    date = datetime.datetime(2024, 4, 5, 18)  #CAMBIARE QUESTA DATA 
     Env = Environment(
         latitude=41.8100710357961,
         longitude=14.0538110826444,
@@ -92,7 +92,8 @@ else:
 
 '''Per modificare l'atmopheric model bisogna cambiare la variabile model_env:
     1)GFS, vengono utilizzati gli ultimi dati atmosferci disponibili
-    2)GFS, vengono utlizzati dati del giorno impostato nel 
+    2)GFS, vengono utlizzati dati del giorno impostato nella variabile date, impostata nell' elif; non si 
+    possono mettere date più lontane ai 10gg e l'ora deve essere0scelta tra 00, 6, 12, 18 UTC
     3)CUSTOM ATMOSPHERE, imposti i venti, temperatura, presisone come vuoi 
     4)ALTRE ATMOSFERE 
 '''
