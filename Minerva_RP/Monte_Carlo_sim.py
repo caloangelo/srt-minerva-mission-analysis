@@ -146,7 +146,7 @@ def controller_function(
         air_brakes.drag_coefficient(air_brakes.deployment_level, mach_number),
     )
 
-print('\033[92m'+"MONTE CARO RUNNING..."+'\033[0m')
+print('\033[92m'+"MONTE CARLO RUNNING..."+'\033[0m')
 
 """
 cambiare il lag del main
@@ -178,7 +178,7 @@ number_of_simulations = 10 #range 5000-50000
 
 motor = K735
 Rail_length, Inclination, Heading = 3, 87, 0
-Minerva_inertia = (4.078, 4.078, 0.015)
+#Minerva_inertia = (4.078, 4.078, 0.015)
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 altitude_ejection_main = 450
@@ -370,7 +370,6 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         buttons_position_Minerva[2]
         )
     
-    # Try peerchè ogni tot da NaN
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     try:
         Minerva.add_motor(Motor, position=0)

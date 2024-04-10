@@ -8,7 +8,7 @@ import os
 
 def controller_function(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
-):
+    ):
     # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
     altitude_ASL = state[2]
     altitude_AGL = altitude_ASL - Env.elevation
