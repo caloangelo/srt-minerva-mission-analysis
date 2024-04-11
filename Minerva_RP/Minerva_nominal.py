@@ -74,7 +74,7 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
-
+cd_minerva_plus_airbrakes = "drag/cd_minerva+aerofreni.csv"
 
 
 ### ENVIRONMENT ###
@@ -137,7 +137,7 @@ tail = Minerva.add_tail(
     position=od.Transizione_position 
 )  
 air_brakes = Minerva.add_air_brakes(
-    drag_coefficient_curve=filepath + "drag/cd_minerva+aerofreni.csv",
+    drag_coefficient_curve=cd_minerva_plus_airbrakes,
     controller_function=controller_function,
     sampling_rate=10,
     reference_area=None,
