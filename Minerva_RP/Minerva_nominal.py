@@ -56,7 +56,7 @@ total_airbrakes_deployment = None ### CONTROLLER FUNCTION ONGOING (not a necessi
 # None: simulate variable and controlled deployment
 # 0: airbrakes totally retracted for the whole simulation 
 # 1: airbrakes totally extracted for the whole simulation 
-payload_release  = True
+payload_release  = False
 # True se vogliamo dividere razzo e payload
 # False per simulazione classica senza espulsione payload
 payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
@@ -74,7 +74,7 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
-cd_minerva_plus_airbrakes = "drag/cd_minerva+aerofreni.csv"
+cd_minerva_plus_airbrakes = filepath + "drag/cd_minerva+aerofreni.csv"
 
 
 ### ENVIRONMENT ###
