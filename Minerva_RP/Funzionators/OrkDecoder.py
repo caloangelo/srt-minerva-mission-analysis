@@ -83,7 +83,6 @@ def create_variables(component_data, prefix=''):
             variable_name = f"{prefix}{key}"
             globals()[variable_name] = value
 
-
 # Funzione per calcolare lunghezza del razzo
 def sum_bodytube_lengths(component):
     total_length = 0
@@ -126,8 +125,8 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 
 #tree = ET.parse(filepath + '../ork/MINERVA_4pollici_07032024_funz_con_orkD.ork') # TEST
-tree = ET.parse(filepath + '../ork/MINERVA_4pollici_23032024_EUROC.ork') # EuRoC
-#tree = ET.parse(filepath + '../../../OpenRocket/Roccaraso/Minerva_4pollici_05042024_unzipped.ork') # Roccaraso
+#tree = ET.parse(filepath + '../ork/MINERVA_4pollici_23032024_EUROC.ork') # EuRoC
+tree = ET.parse(filepath + '../../OpenRocket/Roccaraso/Minerva_4pollici_05042024_unzipped.ork') # Roccaraso
 root = tree.getroot()
 
 # Estraggo geometria del razzo
@@ -135,7 +134,7 @@ rocket_geometry = extract_rocket_geometry(root)
 # print("Geometria del razzo:")
 # print(rocket_geometry)
 rocket_components = rocket_geometry
-print(json.dumps(rocket_components, indent=4))
+#print(json.dumps(rocket_components, indent=4))
 
 # Creo le variabili con nomenclatura nomecomponente_eventualenomesottocomponente_eventualenomesottocomponente_parametro
 # Il codice stampa la lista json di componenti, sottocomponenti e parametri stampabili, bassa usare i _ come i / in un url

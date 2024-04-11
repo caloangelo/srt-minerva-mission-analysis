@@ -1,6 +1,7 @@
 
 from time import process_time, time
 from rocketpy import Environment, Rocket, SolidMotor, Flight
+from rocketpy.plots.compare import CompareFlights
 import datetime
 from motors.motors_used import L1350, K1085, K735
 import Funzionators.OrkDecoder as od
@@ -40,19 +41,43 @@ def controller_function(
     else:
         pass
 
+
+### PROGRAMM START ###
+    
+print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
+initial_wall_time = time()
+initial_cpu_time = process_time()
+
+
+### PARAMETERS ###
+
 motor = K735
 total_airbrakes_deployment = None ### CONTROLLER FUNCTION ONGOING (not a necessity)
 # None: simulate variable and controlled deployment
 # 0: airbrakes totally retracted for the whole simulation 
 # 1: airbrakes totally extracted for the whole simulation 
+payload_release  = True
+# True se vogliamo dividere razzo e payload
+# False per simulazione classica senza espulsione payload
+payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
+payload_power_off_drag = 0.5 ; payload_power_on_drag = 0.5
+Minerva_mass = 7.430 + payload_mass # without motor
+Minerva_inertia = (4.078, 4.078, 0.015)
+Rail_length, Inclination, Heading = 3, 87, 0
+buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
+cd_s_main_parachute = 1.21*1.4741
+cd_s_drogue_parachute = 0.8*0.28
+noise_drogue = (0, 8.3, 0.5)
+noise_main = (0, 8.3, 0.5)
 
-### PROGRAMM START ###
+filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+#print(filepath)
+power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
+power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 
-print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
-initial_wall_time = time()
-initial_cpu_time = process_time()
 
-### EnvIRONMENT ###
+
+### ENVIRONMENT ###
 
 tomorrow = datetime.date.today() + datetime.timedelta(days=1)
 
@@ -75,21 +100,7 @@ Env.set_date(
 #Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
 
 
-### MINERVA ###
-
-Minerva_mass = 7.430 # without motor
-Minerva_inertia = (4.078, 4.078, 0.015)
-Rail_length, Inclination, Heading = 3, 87, 0
-buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
-cd_s_main_parachute = 1.21*1.4741
-cd_s_drogue_parachute = 0.8*0.28
-noise_drogue = (0, 8.3, 0.5)
-noise_main = (0, 8.3, 0.5)
-
-filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
-#print(filepath)
-power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
-power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
+### ROCKET BUILDING ###
 
 Minerva = Rocket(
     radius=od.Naso_aftradius, #OR
@@ -152,6 +163,50 @@ drogue = Minerva.add_parachute( # 25.3 m/s sotto a 25 m/s
     noise=noise_drogue,
 )
 
+Minerva_without_payload = Rocket(
+    radius=od.Naso_aftradius, #OR
+    mass=Minerva_mass-payload_mass,    #OR
+    inertia=Minerva_inertia,  #OR
+    power_off_drag=str(power_off_drag_rocket),
+    power_on_drag=str(power_on_drag_rocket),
+    center_of_mass_without_motor=1.2,  #OR
+    coordinate_system_orientation="tail_to_nose",
+)
+main = Minerva_without_payload.add_parachute( # 8.753 m/s sotto a 9 m/s
+    name="main",
+    cd_s=cd_s_main_parachute, # cd_s è cd*area    #OR
+    trigger=450,      # ejection altitude in meters  
+    sampling_rate= 105,
+    lag=2,
+    noise=noise_main,
+)
+drogue = Minerva_without_payload.add_parachute( # 25.3 m/s sotto a 25 m/s
+    name="drogue",
+    cd_s=cd_s_drogue_parachute,   #OR
+    trigger='apogee',  # ejection at apogee
+    sampling_rate=105,
+    lag=2,
+    noise=noise_drogue,
+)
+
+payload = Rocket(
+    radius=od.Naso_aftradius, #OR
+    mass=payload_mass,    
+    inertia=payload_inertia,  
+    power_off_drag=payload_power_off_drag,
+    power_on_drag=payload_power_on_drag,
+    center_of_mass_without_motor=1.2,  #OR
+    coordinate_system_orientation="tail_to_nose",
+)
+drogue = payload.add_parachute( # 25.3 m/s sotto a 25 m/s
+    name="drogue",
+    cd_s=cd_s_drogue_parachute,   #OR
+    trigger='apogee',  # ejection at apogee
+    sampling_rate=105,
+    lag=2,
+    noise=noise_drogue,
+)
+
 
 ### FLIGHT SIMULATION ###
 
@@ -162,28 +217,69 @@ test_flight = Flight(
     inclination=Inclination, 
     heading=Heading,
     time_overshoot=False,
-    terminate_on_apogee=False,
+    terminate_on_apogee=payload_release,
+    name="Minerva flight with payload"
+)
+if payload_release:
+    descent_without_payload = Flight(
+        rocket=Minerva_without_payload, 
+        environment=Env, 
+        rail_length=Rail_length, 
+        inclination=Inclination, 
+        heading=Heading,
+        time_overshoot=False,
+        name="Minerva descent without payload",
+        initial_solution=test_flight
     )
+    payload_descent = Flight(
+        rocket=payload, 
+        environment=Env, 
+        rail_length=Rail_length, 
+        inclination=Inclination, 
+        heading=Heading,
+        time_overshoot=False,
+        name="Minerva descent without payload",
+        initial_solution=test_flight
+    )
+        
 
 
-### PLOTS ###
 
-test_flight.export_kml(file_name="test_flight.kml")
+### PLOTS AND DATA EXTRACTION ###
 
+if not payload_release:
+
+    #test_flight.export_kml(file_name="test_flight.kml")
+    #test_flight.all_info()
+    test_flight.info()
+    #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
+
+if payload_release:
+
+    Hold_on_plot = CompareFlights(
+    [test_flight, descent_without_payload, payload_descent]
+    )
+    Hold_on_plot.trajectories_3d(legend=True)
+    Hold_on_plot.positions()
+    Hold_on_plot.velocities()
+    Hold_on_plot.accelerations()
+    Hold_on_plot.aerodynamic_forces()
+    # Hold_on_plot.aerodynamic_moments()
+    # Hold_on_plot.angles_of_attack()
+    # Minerva_without_payload.info()
+    # payload.info()
+
+    
 #Env.all_info()
 
 #air_brakes.all_info()
 
 #K1085.all_info()
 #L1350.all_info()
-
-#test_flight.all_info()
-test_flight.info()
-
+#K735.all_info()
+    
 #Minerva.draw()
 
+    
+
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
-
-### DATA EXTRACTION ###
-
-test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
