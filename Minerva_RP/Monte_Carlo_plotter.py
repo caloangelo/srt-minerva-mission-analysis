@@ -394,10 +394,10 @@ plt.scatter(
 plt.scatter(
     impact_x, impact_y, s=5, marker="v", color="blue", label="Simulated Landing Point"
 )
-# Draw real landing point
-plt.scatter(
-    411.89, -61.07, s=20, marker="X", color="red", label="Measured Landing Point"
-)
+# # Draw real landing point
+# plt.scatter(
+#     411.89, -61.07, s=20, marker="X", color="red", label="Measured Landing Point"
+# )
 
 plt.legend()
 

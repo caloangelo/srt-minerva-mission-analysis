@@ -88,7 +88,7 @@ Env = Environment(
     date=date
     #datum="WGS84",
 )
-Env.set_elevation(1415) # la calcola da lat,lon ma la metto per far girare offline
+Env.set_elevation(1415)
 
 model_env = 3
 if model_env == 1:
