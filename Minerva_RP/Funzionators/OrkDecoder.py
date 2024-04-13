@@ -126,7 +126,7 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 
 #tree = ET.parse(filepath + '../ork/MINERVA_4pollici_07032024_funz_con_orkD.ork') # TEST
 #tree = ET.parse(filepath + '../ork/MINERVA_4pollici_23032024_EUROC.ork') # EuRoC
-tree = ET.parse(filepath + '../../OpenRocket/Roccaraso/Minerva_4pollici_05042024_unzipped.ork') # Roccaraso
+tree = ET.parse(filepath + '../../../OpenRocket/Roccaraso/Minerva_4pollici_05042024_unzipped.ork') # Roccaraso
 root = tree.getroot()
 
 # Estraggo geometria del razzo
