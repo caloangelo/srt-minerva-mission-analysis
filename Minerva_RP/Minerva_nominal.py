@@ -294,14 +294,4 @@ if payload_release:
     
 #Minerva.draw()
 
-    
-
-    
-
-<<<<<<< HEAD
-### DATA EXTRACTION ###
-
-test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
-=======
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
->>>>>>> 0f9fe6963fdb7f506598b3614b88c8fe7c07d251
