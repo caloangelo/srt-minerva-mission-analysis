@@ -12,7 +12,8 @@ import warnings
 
 from motors.motors_used import L1350, K1085, K735
 from Funzionators import OrkDecoder as od
-import Minerva_nominal as mn
+from Minerva_nominal import Minerva as Min_nom
+from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute
 
 
 def flight_settings(analysis_parameters, total_number):
@@ -152,33 +153,22 @@ print('\033[92m'+"MONTE CARLO RUNNING..."+'\033[0m')
 cambiare il lag del main
 update environment
 Env.max_expected_height = 2500 ??? linea275
+grains_centerofmassposition aggiusta
 
-verificare sistema di riferimento nozzle to chamber
-sdr origine
-
-grains_centerofmassposition agiusta
-
-aggiusta inerzia 11 33 quali corrispondono? 33 ASSIALE RAZZO
-
-sconsigliato importare il rocket Minerva da Nominal perchè non tiene conto di effetti aleatori
-
-condizioni sul trigger, velovità verticale e altitudine del vettore di stato
+condizioni sul trigger, velocità verticale e altitudine del vettore di stato
 state[2|5] oppure y[2|5]? teoricamente in controller function è state ma in libreria flight è
 y, dipende da come il programma ci lavora runnando il codice (fare test in debug)
 
 IMPOSTAZIONE AEROFRENI DEPLOYMENT LEVEL
-Incognita: perche non trova attributo dry_inertia
-impulso motore?
 """
 
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 
-number_of_simulations = 10 #range 5000-50000
+number_of_simulations = 1 #range 5000-50000
 
 motor = K735
 Rail_length, Inclination, Heading = 3, 87, 0
-#Minerva_inertia = (4.078, 4.078, 0.015)
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 altitude_ejection_main = 450
@@ -203,11 +193,11 @@ valori soggetti ad errori: (valore,|errore|)
 analysis_parameters = {
     # Mass Details
     # Rocket's dry mass without motor (kg) and its uncertainty (standard deviation)
-    "rocket_mass": (mn.Minerva.mass, 0.001),
+    "rocket_mass": (Min_nom.mass, 0.001),
     # Rocket's inertia moment perpendicular to its axis (kg*m^2)
-    "rocket_inertia_11": (mn.Minerva_inertia[0], 0.03675),
+    "rocket_inertia_11": (Min_nom.Minerva_inertia[0], 0.03675),
     # Rocket's inertia moment relative to its axis (kg*m^2)
-    "rocket_inertia_33": (mn.Minerva_inertia[2], 0.00007),
+    "rocket_inertia_33": (Min_nom.Minerva_inertia[2], 0.00007),
     # Motors's dry mass without propellant (kg) and its uncertainty (standard deviation)
     "motor_dry_mass": (motor.dry_mass, 0.001),
     # Motor's dry inertia moment perpendicular to its axis (kg*m^2)
@@ -269,8 +259,8 @@ analysis_parameters = {
     "ensemble_member": list(range(10)),
     # Parachute Details - run help(Rocket) for more information
     # Drag coefficient times reference area for the drogue and main chute (m^2)
-    "cd_s_drogue": (mn.cd_s_drogue_parachute, 0.07),
-    "cd_s_main": (mn.cd_s_main_parachute, 0.07),
+    "cd_s_drogue": (cd_s_drogue_parachute, 0.07),
+    "cd_s_main": (cd_s_main_parachute, 0.07),
     # Time delay between parachute ejection signal is detected and parachute is inflated (s)
     "lag_rec": (2, 0.5),
     "lag_rec_main": (2, 0.5),
@@ -288,7 +278,6 @@ analysis_parameters = {
 # Env.set_elevation(1415)
 # Env.max_expected_height = 1500
 # Env.set_atmospheric_model(type='Forecast', file='GFS')
-Env = mn.Env
 Env.all_info()
 
 """
@@ -361,7 +350,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         ),
         power_off_drag=str(power_off_drag_rocket),
         power_on_drag=str(power_on_drag_rocket),
-        center_of_mass_without_motor=mn.Minerva.center_of_mass_without_motor,
+        center_of_mass_without_motor=Min_nom.center_of_mass_without_motor,
         coordinate_system_orientation="tail_to_nose",
     )
     Minerva.set_rail_buttons(
