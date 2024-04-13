@@ -99,10 +99,22 @@ Env.set_date(
 ) # Tomorrow's date in year, month, day, hour UTC format
 #Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
 
-print("Densità dell'aria")
-print(Env.density(1500))
 
-### ROCKET BUILDING ###
+### MINERVA ###
+
+Minerva_mass = 7.430 # without motor
+Minerva_inertia = (4.078, 4.078, 0.015)
+Rail_length, Inclination, Heading = 3, 87, 0
+buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
+cd_s_main_parachute = 1.21*1.4741
+cd_s_drogue_parachute = 0.8*0.28
+noise_drogue = (0, 8.3, 0.5)
+noise_main = (0, 8.3, 0.5)
+
+filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+#print(filepath)
+power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
+power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 
 Minerva = Rocket(
     radius=od.Naso_aftradius, #OR
@@ -281,6 +293,8 @@ if payload_release:
 #K735.all_info()
     
 #Minerva.draw()
+
+    
 
     
 
