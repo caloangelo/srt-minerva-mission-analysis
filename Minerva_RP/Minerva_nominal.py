@@ -3,9 +3,14 @@ from time import process_time, time
 from rocketpy import Environment, Rocket, SolidMotor, Flight
 from rocketpy.plots.compare import CompareFlights
 import datetime
+<<<<<<< HEAD
 from motors.motors_used import L1350, K1085, K735
+=======
+from motors.motors_used import L1350,K1085,K735
+>>>>>>> Environment
 import Funzionators.OrkDecoder as od
 import os
+import matplotlib.pyplot as plt
 
 def controller_function(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
@@ -48,6 +53,7 @@ print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
 initial_wall_time = time()
 initial_cpu_time = process_time()
 
+<<<<<<< HEAD
 
 ### PARAMETERS ###
 
@@ -77,15 +83,19 @@ power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 cd_minerva_plus_airbrakes = filepath + "drag/cd_minerva+aerofreni.csv"
 
 
+=======
+>>>>>>> Environment
 ### ENVIRONMENT ###
 
-tomorrow = datetime.date.today() + datetime.timedelta(days=1)
+date=datetime.datetime.utcnow() #non cambiare
 
 Env = Environment(
     latitude=41.8100710357961,
     longitude=14.0538110826444,
+    date=date
     #datum="WGS84",
 )
+<<<<<<< HEAD
 Env.set_elevation(1415.0)
 # Env.set_atmospheric_model(
 #     type="custom_atmosphere",
@@ -98,7 +108,42 @@ Env.set_date(
   (tomorrow.year, tomorrow.month, tomorrow.day, 12), timezone="Europe/London"
 ) # Tomorrow's date in year, month, day, hour UTC format
 #Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
+=======
+Env.set_elevation(1197.2) # la calcola da lat,lon ma la metto per far girare offline
+>>>>>>> Environment
 
+model_env = 1 
+if model_env == 1:
+    # Tomorrow's date in year, month, day, hour UTC format
+    Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
+elif model_env == 2:
+    date = datetime.datetime(2024, 4, 5, 18)  #CAMBIARE QUESTA DATA 
+    Env = Environment(
+        latitude=41.8100710357961,
+        longitude=14.0538110826444,
+        date=date
+        #datum="WGS84",
+    )
+    Env.set_atmospheric_model(type='Forecast',file='GFS',launchdate=date)
+elif model_env == 3: 
+    Env.set_atmospheric_model(
+    type="custom_atmosphere",
+    pressure=None, # None mette la International Standard Atmosphere
+    temperature=None,
+    wind_u=[(0, 5), (950, 5), (1000, 100), (1050, 5)], # Per aggiungere vento manuale (altezza,m/s), v è Nord e U è Est
+    wind_v=[(0, -2), (500, 3), (1600, 2)],
+    )
+    print('CUSTOM ATMOSPHERE')
+else:
+    raise "modello vento non valito"
+
+'''Per modificare l'atmopheric model bisogna cambiare la variabile model_env:
+    1)GFS, vengono utilizzati gli ultimi dati atmosferci disponibili
+    2)GFS, vengono utlizzati dati del giorno impostato nella variabile date, impostata nell' elif; non si 
+    possono mettere date più lontane ai 10gg e l'ora deve essere0scelta tra 00, 6, 12, 18 UTC
+    3)CUSTOM ATMOSPHERE, imposti i venti, temperatura, presisone come vuoi 
+    4)ALTRE ATMOSFERE 
+'''
 
 ### MINERVA ###
 
@@ -258,6 +303,7 @@ if payload_release:
 
 
 
+<<<<<<< HEAD
 ### PLOTS AND DATA EXTRACTION ###
 
 if not payload_release:
@@ -285,12 +331,22 @@ if payload_release:
     
 #Env.all_info()
 
+=======
+test_flight.export_kml(file_name="test_flight.kml")
+Env.all_info()
+>>>>>>> Environment
 #air_brakes.all_info()
 
 #K1085.all_info()
 #L1350.all_info()
+<<<<<<< HEAD
 #K735.all_info()
     
 Minerva.draw()
+=======
+test_flight.all_info()
+test_flight.info()
+#Minerva.draw()
+>>>>>>> Environment
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
