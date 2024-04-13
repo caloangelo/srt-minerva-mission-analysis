@@ -126,12 +126,11 @@ Minerva = Rocket(
     coordinate_system_orientation="tail_to_nose",
 )
 Minerva.add_motor(motor, position=0 )
-#da chiedere 
-rail_buttons = Minerva.set_rail_buttons(
-    buttons_position_Minerva[0],
-    buttons_position_Minerva[1],
-    buttons_position_Minerva[2]
-    )
+# rail_buttons = Minerva.set_rail_buttons(
+#     buttons_position_Minerva[0],
+#     buttons_position_Minerva[1],
+#     buttons_position_Minerva[2]
+#     )
 nose_cone = Minerva.add_nose( 
     length=od.Naso_length, kind="lvhaack", position=od.Naso_position 
 ) 
@@ -292,6 +291,6 @@ if payload_release:
 #L1350.all_info()
 #K735.all_info()
     
-#Minerva.draw()
+Minerva.draw()
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
