@@ -195,9 +195,9 @@ analysis_parameters = {
     # Rocket's dry mass without motor (kg) and its uncertainty (standard deviation)
     "rocket_mass": (Min_nom.mass, 0.001),
     # Rocket's inertia moment perpendicular to its axis (kg*m^2)
-    "rocket_inertia_11": (Min_nom.Minerva_inertia[0], 0.03675),
+    "rocket_inertia_11": (Min_nom.I_11_without_motor, 0.03675),
     # Rocket's inertia moment relative to its axis (kg*m^2)
-    "rocket_inertia_33": (Min_nom.Minerva_inertia[2], 0.00007),
+    "rocket_inertia_33": (Min_nom.I_33_without_motor, 0.00007),
     # Motors's dry mass without propellant (kg) and its uncertainty (standard deviation)
     "motor_dry_mass": (motor.dry_mass, 0.001),
     # Motor's dry inertia moment perpendicular to its axis (kg*m^2)
