@@ -62,9 +62,9 @@ payload_release  = False
 # False per simulazione classica senza espulsione payload
 payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
 payload_power_off_drag = 0.5 ; payload_power_on_drag = 0.5
-Minerva_mass = 7.430 + payload_mass # without motor
+Minerva_mass = 6.972 #+ payload_mass # without motor
 Minerva_inertia = (4.078, 4.078, 0.015)
-Rail_length, Inclination, Heading = 3, 87, 0
+Rail_length, Inclination, Heading = 3, 87, 180
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 cd_s_main_parachute = 1.21*1.4741
 cd_s_drogue_parachute = 0.8*0.28
@@ -82,23 +82,26 @@ cd_minerva_plus_airbrakes = filepath + "drag/cd_minerva+aerofreni.csv"
 
 date=datetime.datetime.utcnow() #non cambiare
 
+latitude_rampa=41.8100710357961 # rampa sulla baita
+longitude_rampa=14.0538110826444
+
 Env = Environment(
-    latitude=41.8100710357961,
-    longitude=14.0538110826444,
+    latitude=latitude_rampa,
+    longitude=longitude_rampa,
     date=date
     #datum="WGS84",
 )
-Env.set_elevation(1415)
+#Env.set_elevation(1415)
 
-model_env = 3
+model_env = 1
 if model_env == 1:
     # Tomorrow's date in year, month, day, hour UTC format
     Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
 elif model_env == 2:
-    date = datetime.datetime(2024, 4, 5, 18)  #CAMBIARE QUESTA DATA 
+    date = datetime.datetime(year=2024, month=4, day=5, hour=18)  #CAMBIARE QUESTA DATA 
     Env = Environment(
-        latitude=41.8100710357961,
-        longitude=14.0538110826444,
+        latitude=latitude_rampa,
+        longitude=longitude_rampa,
         date=date
         #datum="WGS84",
     )
@@ -108,9 +111,10 @@ elif model_env == 3:
     type="custom_atmosphere",
     pressure=None, # None mette la International Standard Atmosphere
     temperature=None,
-    wind_u=[(0, 5), (950, 5), (1000, 100), (1050, 5)], # Per aggiungere vento manuale (altezza,m/s), v è Nord e U è Est
-    wind_v=[(0, -2), (500, 3), (1600, 2)],
+    # wind_u=[(0, 5), (950, 5), (1000, 100), (1050, 5)], # Per aggiungere vento manuale (altezza,m/s), v è Nord e U è Est
+    # wind_v=[(0, -2), (500, 3), (1600, 2)],
     )
+    Env.set_elevation(1415)
     print('CUSTOM ATMOSPHERE')
 else:
     raise "modello vento non valito"
@@ -125,19 +129,19 @@ else:
 
 ### MINERVA ###
 
-Minerva_mass = 7.430 # without motor
-Minerva_inertia = (4.078, 4.078, 0.015)
-Rail_length, Inclination, Heading = 3, 87, 0
-buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
-cd_s_main_parachute = 1.21*1.4741
-cd_s_drogue_parachute = 0.8*0.28
-noise_drogue = (0, 8.3, 0.5)
-noise_main = (0, 8.3, 0.5)
+# Minerva_mass = 6.972 # without motor
+# Minerva_inertia = (4.078, 4.078, 0.015)
+# Rail_length, Inclination, Heading = Rail_length, 87, 180
+# buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
+# cd_s_main_parachute = 1.21*1.4741
+# cd_s_drogue_parachute = 0.8*0.28
+# noise_drogue = (0, 8.3, 0.5)
+# noise_main = (0, 8.3, 0.5)
 
-filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
-#print(filepath)
-power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
-power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
+# filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
+# #print(filepath)
+# power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
+# power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 
 Minerva = Rocket(
     radius=od.Naso_aftradius, #OR
@@ -296,7 +300,7 @@ if payload_release:
     [test_flight, descent_without_payload, payload_descent]
     )
     Hold_on_plot.trajectories_3d(legend=True)
-    Hold_on_plot.positions()
+    Hold_on_plot.positions()#
     Hold_on_plot.velocities()
     Hold_on_plot.accelerations()
     Hold_on_plot.aerodynamic_forces()
@@ -314,10 +318,10 @@ if payload_release:
 #L1350.all_info()
 #K735.all_info()
     
-Minerva.draw()
+#Minerva.draw()
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
 
 ### DATA EXTRACTION ###
 
-test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
+test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)
