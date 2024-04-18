@@ -3,6 +3,7 @@ from time import process_time, time
 import datetime
 
 from rocketpy import Environment, SolidMotor, Rocket, Flight
+from Minerva_nominal import Env
 
 import numpy as np
 from numpy.random import normal, choice
@@ -64,261 +65,261 @@ dispersion_output_file.close()
 N = len(dispersion_general_results)
 print("Number of simulations: ", N)
 
-# Out of Rail Time
-print(
-    f'Out of Rail Time -         Mean Value: {np.mean(dispersion_results["out_of_rail_time"]):0.3f} s'
-)
-print(
-    f'Out of Rail Time - Standard Deviation: {np.std(dispersion_results["out_of_rail_time"]):0.3f} s'
-)
+# # Out of Rail Time
+# print(
+#     f'Out of Rail Time -         Mean Value: {np.mean(dispersion_results["out_of_rail_time"]):0.3f} s'
+# )
+# print(
+#     f'Out of Rail Time - Standard Deviation: {np.std(dispersion_results["out_of_rail_time"]):0.3f} s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["out_of_rail_time"], bins=int(N**0.5))
-plt.title("Out of Rail Time")
-plt.xlabel("Time (s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["out_of_rail_time"], bins=int(N**0.5))
+# plt.title("Out of Rail Time")
+# plt.xlabel("Time (s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Out of Raily Velocity
-print(
-    f'Out of Rail Velocity -         Mean Value: {np.mean(dispersion_results["out_of_rail_velocity"]):0.3f} m/s'
-)
-print(
-    f'Out of Rail Velocity - Standard Deviation: {np.std(dispersion_results["out_of_rail_velocity"]):0.3f} m/s'
-)
+# # Out of Raily Velocity
+# print(
+#     f'Out of Rail Velocity -         Mean Value: {np.mean(dispersion_results["out_of_rail_velocity"]):0.3f} m/s'
+# )
+# print(
+#     f'Out of Rail Velocity - Standard Deviation: {np.std(dispersion_results["out_of_rail_velocity"]):0.3f} m/s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["out_of_rail_velocity"], bins=int(N**0.5))
-plt.title("Out of Rail Velocity")
-plt.xlabel("Velocity (m/s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["out_of_rail_velocity"], bins=int(N**0.5))
+# plt.title("Out of Rail Velocity")
+# plt.xlabel("Velocity (m/s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Apogee Time
-print(
-    f'Apogee Time -         Mean Value: {np.mean(dispersion_results["apogee_time"]):0.3f} s'
-)
-print(
-    f'Apogee Time - Standard Deviation: {np.std(dispersion_results["apogee_time"]):0.3f} s'
-)
+# # Apogee Time
+# print(
+#     f'Apogee Time -         Mean Value: {np.mean(dispersion_results["apogee_time"]):0.3f} s'
+# )
+# print(
+#     f'Apogee Time - Standard Deviation: {np.std(dispersion_results["apogee_time"]):0.3f} s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["apogee_time"], bins=int(N**0.5))
-plt.title("Apogee Time")
-plt.xlabel("Time (s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["apogee_time"], bins=int(N**0.5))
+# plt.title("Apogee Time")
+# plt.xlabel("Time (s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Apogee Altitude
-print(
-    f'Apogee Altitude -         Mean Value: {np.mean(dispersion_results["apogee_altitude"]):0.3f} m'
-)
-print(
-    f'Apogee Altitude - Standard Deviation: {np.std(dispersion_results["apogee_altitude"]):0.3f} m'
-)
+# # Apogee Altitude
+# print(
+#     f'Apogee Altitude -         Mean Value: {np.mean(dispersion_results["apogee_altitude"]):0.3f} m'
+# )
+# print(
+#     f'Apogee Altitude - Standard Deviation: {np.std(dispersion_results["apogee_altitude"]):0.3f} m'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["apogee_altitude"], bins=int(N**0.5))
-plt.title("Apogee Altitude")
-plt.xlabel("Altitude (m)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["apogee_altitude"], bins=int(N**0.5))
+# plt.title("Apogee Altitude")
+# plt.xlabel("Altitude (m)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Apogee X Position
-print(
-    f'Apogee X Position -         Mean Value: {np.mean(dispersion_results["apogee_x"]):0.3f} m'
-)
-print(
-    f'Apogee X Position - Standard Deviation: {np.std(dispersion_results["apogee_x"]):0.3f} m'
-)
+# # Apogee X Position
+# print(
+#     f'Apogee X Position -         Mean Value: {np.mean(dispersion_results["apogee_x"]):0.3f} m'
+# )
+# print(
+#     f'Apogee X Position - Standard Deviation: {np.std(dispersion_results["apogee_x"]):0.3f} m'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["apogee_x"], bins=int(N**0.5))
-plt.title("Apogee X Position")
-plt.xlabel("Apogee X Position (m)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["apogee_x"], bins=int(N**0.5))
+# plt.title("Apogee X Position")
+# plt.xlabel("Apogee X Position (m)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Apogee Y Position
-print(
-    f'Apogee Y Position -         Mean Value: {np.mean(dispersion_results["apogee_y"]):0.3f} m'
-)
-print(
-    f'Apogee Y Position - Standard Deviation: {np.std(dispersion_results["apogee_y"]):0.3f} m'
-)
+# # Apogee Y Position
+# print(
+#     f'Apogee Y Position -         Mean Value: {np.mean(dispersion_results["apogee_y"]):0.3f} m'
+# )
+# print(
+#     f'Apogee Y Position - Standard Deviation: {np.std(dispersion_results["apogee_y"]):0.3f} m'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["apogee_y"], bins=int(N**0.5))
-plt.title("Apogee Y Position")
-plt.xlabel("Apogee Y Position (m)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["apogee_y"], bins=int(N**0.5))
+# plt.title("Apogee Y Position")
+# plt.xlabel("Apogee Y Position (m)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Impact Time
-print(
-    f'Impact Time -         Mean Value: {np.mean(dispersion_results["impact_time"]):0.3f} s'
-)
-print(
-    f'Impact Time - Standard Deviation: {np.std(dispersion_results["impact_time"]):0.3f} s'
-)
+# # Impact Time
+# print(
+#     f'Impact Time -         Mean Value: {np.mean(dispersion_results["impact_time"]):0.3f} s'
+# )
+# print(
+#     f'Impact Time - Standard Deviation: {np.std(dispersion_results["impact_time"]):0.3f} s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["impact_time"], bins=int(N**0.5))
-plt.title("Impact Time")
-plt.xlabel("Time (s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["impact_time"], bins=int(N**0.5))
+# plt.title("Impact Time")
+# plt.xlabel("Time (s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Impact X Position
-print(
-    f'Impact X Position -         Mean Value: {np.mean(dispersion_results["impact_x"]):0.3f} m'
-)
-print(
-    f'Impact X Position - Standard Deviation: {np.std(dispersion_results["impact_x"]):0.3f} m'
-)
+# # Impact X Position
+# print(
+#     f'Impact X Position -         Mean Value: {np.mean(dispersion_results["impact_x"]):0.3f} m'
+# )
+# print(
+#     f'Impact X Position - Standard Deviation: {np.std(dispersion_results["impact_x"]):0.3f} m'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["impact_x"], bins=int(N**0.5))
-plt.title("Impact X Position")
-plt.xlabel("Impact X Position (m)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["impact_x"], bins=int(N**0.5))
+# plt.title("Impact X Position")
+# plt.xlabel("Impact X Position (m)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Impact Y Position
-print(
-    f'Impact Y Position -         Mean Value: {np.mean(dispersion_results["impact_y"]):0.3f} m'
-)
-print(
-    f'Impact Y Position - Standard Deviation: {np.std(dispersion_results["impact_y"]):0.3f} m'
-)
+# # Impact Y Position
+# print(
+#     f'Impact Y Position -         Mean Value: {np.mean(dispersion_results["impact_y"]):0.3f} m'
+# )
+# print(
+#     f'Impact Y Position - Standard Deviation: {np.std(dispersion_results["impact_y"]):0.3f} m'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["impact_y"], bins=int(N**0.5))
-plt.title("Impact Y Position")
-plt.xlabel("Impact Y Position (m)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["impact_y"], bins=int(N**0.5))
+# plt.title("Impact Y Position")
+# plt.xlabel("Impact Y Position (m)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Impact Velocity
-print(
-    f'Impact Velocity -         Mean Value: {np.mean(dispersion_results["impact_velocity"]):0.3f} m/s'
-)
-print(
-    f'Impact Velocity - Standard Deviation: {np.std(dispersion_results["impact_velocity"]):0.3f} m/s'
-)
+# # Impact Velocity
+# print(
+#     f'Impact Velocity -         Mean Value: {np.mean(dispersion_results["impact_velocity"]):0.3f} m/s'
+# )
+# print(
+#     f'Impact Velocity - Standard Deviation: {np.std(dispersion_results["impact_velocity"]):0.3f} m/s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["impact_velocity"], bins=int(N**0.5))
-plt.title("Impact Velocity")
-# plt.grid()
-plt.xlim(-35, 0)
-plt.xlabel("Velocity (m/s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["impact_velocity"], bins=int(N**0.5))
+# plt.title("Impact Velocity")
+# # plt.grid()
+# plt.xlim(-35, 0)
+# plt.xlabel("Velocity (m/s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Static Margin
-print(
-    f'Initial Static Margin -             Mean Value: {np.mean(dispersion_results["initial_static_margin"]):0.3f} c'
-)
-print(
-    f'Initial Static Margin -     Standard Deviation: {np.std(dispersion_results["initial_static_margin"]):0.3f} c'
-)
+# # Static Margin
+# print(
+#     f'Initial Static Margin -             Mean Value: {np.mean(dispersion_results["initial_static_margin"]):0.3f} c'
+# )
+# print(
+#     f'Initial Static Margin -     Standard Deviation: {np.std(dispersion_results["initial_static_margin"]):0.3f} c'
+# )
 
-print(
-    f'Out of Rail Static Margin -         Mean Value: {np.mean(dispersion_results["out_of_rail_static_margin"]):0.3f} c'
-)
-print(
-    f'Out of Rail Static Margin - Standard Deviation: {np.std(dispersion_results["out_of_rail_static_margin"]):0.3f} c'
-)
+# print(
+#     f'Out of Rail Static Margin -         Mean Value: {np.mean(dispersion_results["out_of_rail_static_margin"]):0.3f} c'
+# )
+# print(
+#     f'Out of Rail Static Margin - Standard Deviation: {np.std(dispersion_results["out_of_rail_static_margin"]):0.3f} c'
+# )
 
-print(
-    f'Final Static Margin -               Mean Value: {np.mean(dispersion_results["final_static_margin"]):0.3f} c'
-)
-print(
-    f'Final Static Margin -       Standard Deviation: {np.std(dispersion_results["final_static_margin"]):0.3f} c'
-)
+# print(
+#     f'Final Static Margin -               Mean Value: {np.mean(dispersion_results["final_static_margin"]):0.3f} c'
+# )
+# print(
+#     f'Final Static Margin -       Standard Deviation: {np.std(dispersion_results["final_static_margin"]):0.3f} c'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["initial_static_margin"], label="Initial", bins=int(N**0.5))
-plt.hist(
-    dispersion_results["out_of_rail_static_margin"],
-    label="Out of Rail",
-    bins=int(N**0.5),
-)
-plt.hist(dispersion_results["final_static_margin"], label="Final", bins=int(N**0.5))
-plt.legend()
-plt.title("Static Margin")
-plt.xlabel("Static Margin (c)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["initial_static_margin"], label="Initial", bins=int(N**0.5))
+# plt.hist(
+#     dispersion_results["out_of_rail_static_margin"],
+#     label="Out of Rail",
+#     bins=int(N**0.5),
+# )
+# plt.hist(dispersion_results["final_static_margin"], label="Final", bins=int(N**0.5))
+# plt.legend()
+# plt.title("Static Margin")
+# plt.xlabel("Static Margin (c)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Maximum Velocity
-print(
-    f'Maximum Velocity -         Mean Value: {np.mean(dispersion_results["max_velocity"]):0.3f} m/s'
-)
-print(
-    f'Maximum Velocity - Standard Deviation: {np.std(dispersion_results["max_velocity"]):0.3f} m/s'
-)
+# # Maximum Velocity
+# print(
+#     f'Maximum Velocity -         Mean Value: {np.mean(dispersion_results["max_velocity"]):0.3f} m/s'
+# )
+# print(
+#     f'Maximum Velocity - Standard Deviation: {np.std(dispersion_results["max_velocity"]):0.3f} m/s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["max_velocity"], bins=int(N**0.5))
-plt.title("Maximum Velocity")
-plt.xlabel("Velocity (m/s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["max_velocity"], bins=int(N**0.5))
+# plt.title("Maximum Velocity")
+# plt.xlabel("Velocity (m/s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Number of Parachute Events
-plt.figure()
-plt.hist(dispersion_results["number_of_events"])
-plt.title("Parachute Events")
-plt.xlabel("Number of Parachute Events")
-plt.ylabel("Number of Occurences")
-plt.show()
+# # Number of Parachute Events
+# plt.figure()
+# plt.hist(dispersion_results["number_of_events"])
+# plt.title("Parachute Events")
+# plt.xlabel("Number of Parachute Events")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Drogue Parachute Trigger Time
-print(
-    f'Drogue Parachute Trigger Time -         Mean Value: {np.mean(dispersion_results["drogue_triggerTime"]):0.3f} s'
-)
-print(
-    f'Drogue Parachute Trigger Time - Standard Deviation: {np.std(dispersion_results["drogue_triggerTime"]):0.3f} s'
-)
+# # Drogue Parachute Trigger Time
+# print(
+#     f'Drogue Parachute Trigger Time -         Mean Value: {np.mean(dispersion_results["drogue_triggerTime"]):0.3f} s'
+# )
+# print(
+#     f'Drogue Parachute Trigger Time - Standard Deviation: {np.std(dispersion_results["drogue_triggerTime"]):0.3f} s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["drogue_triggerTime"], bins=int(N**0.5))
-plt.title("Drogue Parachute Trigger Time")
-plt.xlabel("Time (s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["drogue_triggerTime"], bins=int(N**0.5))
+# plt.title("Drogue Parachute Trigger Time")
+# plt.xlabel("Time (s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Drogue Parachute Fully Inflated Time
-print(
-    f'Drogue Parachute Fully Inflated Time -         Mean Value: {np.mean(dispersion_results["drogue_inflated_time"]):0.3f} s'
-)
-print(
-    f'Drogue Parachute Fully Inflated Time - Standard Deviation: {np.std(dispersion_results["drogue_inflated_time"]):0.3f} s'
-)
+# # Drogue Parachute Fully Inflated Time
+# print(
+#     f'Drogue Parachute Fully Inflated Time -         Mean Value: {np.mean(dispersion_results["drogue_inflated_time"]):0.3f} s'
+# )
+# print(
+#     f'Drogue Parachute Fully Inflated Time - Standard Deviation: {np.std(dispersion_results["drogue_inflated_time"]):0.3f} s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["drogue_inflated_time"], bins=int(N**0.5))
-plt.title("Drogue Parachute Fully Inflated Time")
-plt.xlabel("Time (s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["drogue_inflated_time"], bins=int(N**0.5))
+# plt.title("Drogue Parachute Fully Inflated Time")
+# plt.xlabel("Time (s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
-# Drogue Parachute Fully Inflated Velocity
-print(
-    f'Drogue Parachute Fully Inflated Velocity -         Mean Value: {np.mean(dispersion_results["drogue_inflated_velocity"]):0.3f} m/s'
-)
-print(
-    f'Drogue Parachute Fully Inflated Velocity - Standard Deviation: {np.std(dispersion_results["drogue_inflated_velocity"]):0.3f} m/s'
-)
+# # Drogue Parachute Fully Inflated Velocity
+# print(
+#     f'Drogue Parachute Fully Inflated Velocity -         Mean Value: {np.mean(dispersion_results["drogue_inflated_velocity"]):0.3f} m/s'
+# )
+# print(
+#     f'Drogue Parachute Fully Inflated Velocity - Standard Deviation: {np.std(dispersion_results["drogue_inflated_velocity"]):0.3f} m/s'
+# )
 
-plt.figure()
-plt.hist(dispersion_results["drogue_inflated_velocity"], bins=int(N**0.5))
-plt.title("Drogue Parachute Fully Inflated Velocity")
-plt.xlabel("Velocity m/s)")
-plt.ylabel("Number of Occurences")
-plt.show()
+# plt.figure()
+# plt.hist(dispersion_results["drogue_inflated_velocity"], bins=int(N**0.5))
+# plt.title("Drogue Parachute Fully Inflated Velocity")
+# plt.xlabel("Velocity m/s)")
+# plt.ylabel("Number of Occurences")
+# plt.show()
 
 # Error Ellipses
 # Import libraries
@@ -403,7 +404,7 @@ plt.legend()
 
 # Add title and labels to plot
 ax.set_title(
-    "1$\sigma$, 2$\sigma$ and 3$\sigma$ Dispersion Ellipses: Apogee and Lading Points"
+    "1$\sigma$, 2$\sigma$ and 3$\sigma$ Dispersion Ellipses: Apogee and Landing Points"
 )
 ax.set_ylabel("North (m)")
 ax.set_xlabel("East (m)")
@@ -417,15 +418,25 @@ ax.set_xlabel("East (m)")
 # plt.axvline(0, color="black", linewidth=0.5)
 # plt.xlim(-100, 700)
 # plt.ylim(-300, 300)
-dx = -300
+
+dx = 0
 dy = 0
+zoom = 3.0
 plt.imshow(img, zorder=0, extent=[-4096-dx,4096-dx,-2935-dy,2935-dy]) # in ordine inizio_x,fine_x,inizio_y,fine_y
 plt.axhline(0, color="black", linewidth=0.5)
 plt.axvline(0, color="black", linewidth=0.5)
-plt.xlim(-4096/2.5, 4096/2.5) # qua e in imshow extent è la dimensione dell'immagine/2 in pixel
-plt.ylim(-2935/2.5, 2935/2.5) # /2.5 per praticità
+plt.xlim(-4096/zoom, 4096/zoom) # qua e in imshow extent è la dimensione dell'immagine/2 in pixel
+plt.ylim(-2935/zoom, 2935/zoom) # /2.5 per praticità
 
 # Save plot and show result
 plt.savefig(str(filename) + ".pdf", bbox_inches="tight", pad_inches=0)
 plt.savefig(str(filename) + ".svg", bbox_inches="tight", pad_inches=0)
+
+density_x = 10
+density_y = 10
+x = np.linspace(-4096/zoom, 4096/zoom, density_x)
+y = np.linspace(-2935/zoom, 2935/zoom, density_y)
+plt.xticks(x)
+plt.yticks(y)
+
 plt.show()

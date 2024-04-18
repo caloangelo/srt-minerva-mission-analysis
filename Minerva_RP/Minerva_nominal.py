@@ -50,7 +50,7 @@ initial_wall_time = time()
 initial_cpu_time = process_time()
 
 
-### PARAMETERS ###
+### MARK: PARAMETERS 
 
 motor = K735
 total_airbrakes_deployment = None ### CONTROLLER FUNCTION ONGOING (not a necessity)
@@ -62,14 +62,22 @@ payload_release  = False
 # False per simulazione classica senza espulsione payload
 payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
 payload_power_off_drag = 0.5 ; payload_power_on_drag = 0.5
+
 Minerva_mass = 6.972 #+ payload_mass # without motor
 Minerva_inertia = (4.078, 4.078, 0.015)
+
 Rail_length, Inclination, Heading = 3, 87, 180
+
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
+
 cd_s_main_parachute = 1.21*1.4741
 cd_s_drogue_parachute = 0.8*0.28
 noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
+
+# CAMBIARE QUA PER SIMULARE I FAILURE
+drogue_trigger = 'apogee'
+main_trigger = 450
 
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
@@ -78,7 +86,7 @@ power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 cd_minerva_plus_airbrakes = filepath + "drag/cd_minerva+aerofreni.csv"
 
 
-### ENVIRONMENT ###
+### MARK: ENVIRONMENT 
 
 date=datetime.datetime.utcnow() #non cambiare
 
@@ -93,7 +101,7 @@ Env = Environment(
 )
 #Env.set_elevation(1415)
 
-model_env = 1
+model_env = 3
 if model_env == 1:
     # Tomorrow's date in year, month, day, hour UTC format
     Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
@@ -127,7 +135,7 @@ else:
     4)ALTRE ATMOSFERE 
 '''
 
-### MINERVA ###
+### MARK: MINERVA 
 
 # Minerva_mass = 6.972 # without motor
 # Minerva_inertia = (4.078, 4.078, 0.015)
@@ -189,7 +197,7 @@ air_brakes = Minerva.add_air_brakes(
 main = Minerva.add_parachute( # 8.753 m/s sotto a 9 m/s
     name="main",
     cd_s=cd_s_main_parachute, # cd_s è cd*area    #OR
-    trigger=450,      # ejection altitude in meters  
+    trigger=main_trigger,      # ejection altitude in meters  
     sampling_rate= 105,
     lag=2,
     noise=noise_main,
@@ -197,12 +205,13 @@ main = Minerva.add_parachute( # 8.753 m/s sotto a 9 m/s
 drogue = Minerva.add_parachute( # 25.3 m/s sotto a 25 m/s
     name="drogue",
     cd_s=cd_s_drogue_parachute,   #OR
-    trigger='apogee',  # ejection at apogee
+    trigger=drogue_trigger,  # ejection at apogee
     sampling_rate=105,
     lag=2,
     noise=noise_drogue,
 )
 
+### MARK: MINERVA NO PAYLOAD
 Minerva_without_payload = Rocket(
     radius=od.Naso_aftradius, #OR
     mass=Minerva_mass-payload_mass,    #OR
@@ -248,7 +257,7 @@ drogue = payload.add_parachute( # 25.3 m/s sotto a 25 m/s
 )
 
 
-### FLIGHT SIMULATION ###
+### MARK: FLIGHT SIMULATION 
 
 test_flight = Flight(
     rocket=Minerva, 
@@ -285,7 +294,7 @@ if payload_release:
 
 
 
-### PLOTS AND DATA EXTRACTION ###
+### MARK: PLOTS AND DATA EXTRACTION 
 
 if not payload_release:
 
@@ -322,6 +331,6 @@ if payload_release:
 
 print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
 
-### DATA EXTRACTION ###
+### MARK: DATA EXTRACTION 
 
 test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)

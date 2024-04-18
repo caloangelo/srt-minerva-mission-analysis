@@ -51,7 +51,7 @@ K735 = SolidMotor(
     dry_inertia=(0.125, 0.125, 0.002), #incognita 
     center_of_dry_mass_position=0.486/2 - 0.486/3,    #OR
     grains_center_of_mass_position=0.486/2,  #OR
-    burn_time=2.7, #I
+    burn_time=2.831, #I
     grain_number=3,     #I
     grain_separation=0.005,      #Incognita
     grain_density=1815,   
@@ -64,4 +64,4 @@ K735 = SolidMotor(
     nozzle_position=0,  #OR
     coordinate_system_orientation="nozzle_to_combustion_chamber",
 )
-K735.total_impulse=1955.2
+K735.total_impulse=1961.42

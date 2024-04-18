@@ -9,11 +9,12 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import os
 import warnings 
+from colorama import Fore,Back,Style
 
 from motors.motors_used import L1350, K1085, K735
 from Funzionators import OrkDecoder as od
 from Minerva_nominal import Minerva as Min_nom
-from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute
+from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute,main_trigger,drogue_trigger
 
 
 def flight_settings(analysis_parameters, total_number):
@@ -78,12 +79,12 @@ def export_flight_data(flight_setting, flight_data, exec_time):
     dispersion_output_file.write(str(flight_result) + "\n")
 def export_flight_error(flight_setting):
     dispersion_error_file.write(str(flight_setting) + "\n")
-def drogue_trigger(p, h, y):
+def drogue_trigger_fun(p, h, y):
     # Check if rocket is going down, i.e. if it has passed the apogee
     vertical_velocity = y[5]
     # Return true to activate parachute once the vertical velocity is negative
-    return True if vertical_velocity < 0 else False
-def main_trigger(p, h, y):
+    return True if vertical_velocity < 0 and altitude_ejection_drogue=='apogee' else False
+def main_trigger_fun(p, h, y):
     vertical_velocity = y[5]
     altitude = y[2]
     return True if vertical_velocity<0 and altitude<=altitude_ejection_main else False
@@ -165,13 +166,18 @@ IMPOSTAZIONE AEROFRENI DEPLOYMENT LEVEL
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 
-number_of_simulations = 1 #range 5000-50000
+number_of_simulations = 10 #range 5000-50000
 
 motor = K735
-Rail_length, Inclination, Heading = 3, 87, 0
+Rail_length, Inclination, Heading = 3, 87, 180
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
-altitude_ejection_main = 450
+altitude_ejection_main = main_trigger
+altitude_ejection_drogue = drogue_trigger
+if main_trigger == 0 or drogue_trigger == 0:
+    print(Fore.RED+f"Drogue ejecting at: {altitude_ejection_drogue} m")
+    print(Fore.RED+f"Main ejecting at: {altitude_ejection_main} m")
+    print(Style.RESET_ALL)
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 fins_number = 4
 noise_drogue = (0, 8.3, 0.5)
@@ -252,7 +258,7 @@ analysis_parameters = {
     # Launch rail inclination angle relative to the horizontal plane (degrees)
     "inclination": (Inclination, 1),
     # Launch rail heading relative to north (degrees)
-    "heading": (Heading, 2),
+    "heading": (Heading, 3),
     # Launch rail length (m)
     "rail_length": (Rail_length, 0.0005),
     # Members of the ensemble forecast to be used
@@ -273,12 +279,7 @@ analysis_parameters = {
 }
 
 ### ENVIRONMENT ###
-# tomorrow = datetime.date.today() + datetime.timedelta(days=1)
-# Env = Environment(date=(tomorrow.year, tomorrow.month, tomorrow.day, 12), latitude=41.8100710357961, longitude=14.0538110826444)
-# Env.set_elevation(1415)
-# Env.max_expected_height = 1500
-# Env.set_atmospheric_model(type='Forecast', file='GFS')
-Env.all_info()
+#Env.all_info()
 
 """
 A better practice is openning the files in “append” mode,
@@ -307,7 +308,7 @@ initial_cpu_time = process_time()
 ### ITERATING OVER FLIGHT SETTINGS ###
 #out = display("Starting", display_id=True)
 
-print(' ') # per mandare a capi eventuali warning
+print(' ') # per mandare a capo eventuali warning
 for setting in flight_settings(analysis_parameters, number_of_simulations):
     start_time = process_time()
     i += 1
@@ -353,11 +354,11 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         center_of_mass_without_motor=Min_nom.center_of_mass_without_motor,
         coordinate_system_orientation="tail_to_nose",
     )
-    Minerva.set_rail_buttons(
-        buttons_position_Minerva[0],
-        buttons_position_Minerva[1],
-        buttons_position_Minerva[2]
-        )
+    # Minerva.set_rail_buttons(
+    #     buttons_position_Minerva[0],
+    #     buttons_position_Minerva[1],
+    #     buttons_position_Minerva[2]
+    #     )
     
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     try:
@@ -386,7 +387,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     Drogue = Minerva.add_parachute(
         "Drogue",
         cd_s=setting["cd_s_drogue"],
-        trigger=drogue_trigger,
+        trigger=drogue_trigger_fun,
         sampling_rate=105,
         lag=setting["lag_rec"] + setting["lag_se"],
         noise=noise_drogue,
@@ -394,7 +395,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     Main = Minerva.add_parachute( 
         "Main",
         cd_s=setting["cd_s_main"],
-        trigger=main_trigger,      
+        trigger=main_trigger_fun,      
         sampling_rate= 105,
         lag=setting["lag_rec_main"] + setting["lag_se_main"], 
         noise=noise_main,
@@ -446,3 +447,7 @@ dispersion_error_file.write(final_string + "\n")
 dispersion_input_file.close()
 dispersion_output_file.close()
 dispersion_error_file.close()
+
+
+### LANCIA IN AUTOMATICO Monte_Carlo_plotter.py
+import Monte_Carlo_plotter
