@@ -1,3 +1,4 @@
 
 .vscode/extensions.json
 *.pyc
+/Minerva_RP/__pycache__
