@@ -363,7 +363,7 @@ for j in [1, 2, 3]:
         angle=impactTheta,
         color="black",
     )
-    impactEll.set_facecolor((0, 0, 1, 0.2))
+    impactEll.set_facecolor((0, 1, 0, 0.1)) # colore rgb, opacità
     impact_ellipses.append(impactEll)
     ax.add_artist(impactEll)
 
@@ -373,27 +373,27 @@ apogeeVals, apogeeVecs = eigsorted(apogeeCov)
 apogeeTheta = np.degrees(np.arctan2(*apogeeVecs[:, 0][::-1]))
 apogeeW, apogeeH = 2 * np.sqrt(apogeeVals)
 
-# Draw error ellipses for apogee
-for j in [1, 2, 3]:
-    apogeeEll = Ellipse(
-        xy=(np.mean(apogee_x), np.mean(apogee_y)),
-        width=apogeeW * j,
-        height=apogeeH * j,
-        angle=apogeeTheta,
-        color="black",
-    )
-    apogeeEll.set_facecolor((0, 1, 0, 0.2))
-    ax.add_artist(apogeeEll)
+# # Draw error ellipses for apogee
+# for j in [1, 2, 3]:
+#     apogeeEll = Ellipse(
+#         xy=(np.mean(apogee_x), np.mean(apogee_y)),
+#         width=apogeeW * j,
+#         height=apogeeH * j,
+#         angle=apogeeTheta,
+#         color="black",
+#     )
+#     apogeeEll.set_facecolor((0, 1, 0, 0.2)) # colore rgb, opacità
+#     ax.add_artist(apogeeEll)
 
 # Draw launch point
 plt.scatter(0, 0, s=30, marker="*", color="black", label="Launch Point")
-# Draw apogee points
-plt.scatter(
-    apogee_x, apogee_y, s=5, marker="^", color="green", label="Simulated Apogee"
-)
+# # Draw apogee points
+# plt.scatter(
+#     apogee_x, apogee_y, s=5, marker=".", color="green", label="Apogee"
+# )
 # Draw impact points
 plt.scatter(
-    impact_x, impact_y, s=5, marker="v", color="blue", label="Simulated Landing Point"
+    impact_x, impact_y, s=1, marker=".", color="yellow", label="Landing points"
 )
 # # Draw real landing point
 # plt.scatter(
@@ -404,7 +404,7 @@ plt.legend()
 
 # Add title and labels to plot
 ax.set_title(
-    "1$\sigma$, 2$\sigma$ and 3$\sigma$ Dispersion Ellipses: Apogee and Landing Points"
+    "Apogee and Landing Points dispersion ellipses"
 )
 ax.set_ylabel("North (m)")
 ax.set_xlabel("East (m)")
