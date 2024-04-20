@@ -1,0 +1,6 @@
+name: Mission_Analysis_Minerva_RP
+channels:
+  - defaults
+dependencies:
+  - python==3.10.11
+  - rocketpy
