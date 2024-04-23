@@ -43,56 +43,70 @@ def controller_function(
         pass
 
 
-### PROGRAMM START ###
-    
-print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
-initial_wall_time = time()
-initial_cpu_time = process_time()
-
-
 ### MARK: PARAMETERS 
-
-motor = K735
-total_airbrakes_deployment = None ### CONTROLLER FUNCTION ONGOING (not a necessity)
-# None: simulate variable and controlled deployment
-# 0: airbrakes totally retracted for the whole simulation 
-# 1: airbrakes totally extracted for the whole simulation 
-payload_release  = False
-# True se vogliamo dividere razzo e payload
-# False per simulazione classica senza espulsione payload
-payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
-payload_power_off_drag = 0.5 ; payload_power_on_drag = 0.5
 
 Minerva_mass = 6.972 # without motor
 Minerva_inertia = (4.078, 4.078, 0.015)
-
 Rail_length, Inclination, Heading = 3, 87, 180
-
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 
 cd_s_main_parachute = 1.21*1.4741
 cd_s_drogue_parachute = 0.8*0.28
 noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
-
-# Failure Simulation Parameters
 drogue_trigger = 'apogee'
 main_trigger = 450
 
-# Compare Flights Parameters
-comparing_flights = True  
+motor = K735
+model_environment = 3
+'''Per modificare l'atmopheric model bisogna cambiare la variabile model_environment:
+    1)GFS, vengono utilizzati gli ultimi dati atmosferci disponibili
+    2)GFS, vengono utlizzati dati del giorno impostato nella variabile date, impostata nell' elif; non si 
+    possono mettere date più lontane ai 10gg e l'ora deve essere0scelta tra 00, 6, 12, 18 UTC
+    3)CUSTOM ATMOSPHERE, imposti i venti, temperatura, presisone come vuoi 
+    4)ALTRE ATMOSFERE 
+'''
+
+# Simulation Settings
+total_airbrakes_deployment = None
+'''
+    CONTROLLER FUNCTION ONGOING (not a necessity)
+    None: simulate variable and controlled deployment
+    0: airbrakes totally retracted for the whole simulation 
+    1: airbrakes totally extracted for the whole simulation 
+'''
+
+payload_release  = False
+payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
+payload_power_off_drag = 0.5 ; payload_power_on_drag = 0.5
+'''
+    True se vogliamo dividere razzo e payload
+    False per simulazione classica senza espulsione payload
+    se True, inserire le opportune variabili
+'''
+
+comparing_flights = False  
 comparing_inclinations = [85, 75, 60]
 comparing_headings = [90, 135]
-#True se si vogliono simulare più traiettorie al variare dei parametri qui sopra
-#False per simulare singola traiettoria
-# SE TRUE impostare payload realease su False
-
+'''
+    True se si vogliono simulare più traiettorie al variare dei parametri qui sopra
+    False per simulare singola traiettoria
+    SE TRUE impostare payload realease su False
+'''
 
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 cd_minerva_plus_airbrakes = filepath + "drag/cd_minerva+aerofreni.csv"
+
+
+
+### PROGRAMM START ###
+    
+print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
+initial_wall_time = time()
+initial_cpu_time = process_time()
 
 
 ### MARK: ENVIRONMENT 
@@ -110,11 +124,11 @@ Env = Environment(
 )
 #Env.set_elevation(1415)
 
-model_env = 3
-if model_env == 1:
+
+if model_environment == 1:
     # Tomorrow's date in year, month, day, hour UTC format
     Env.set_atmospheric_model(type='Forecast', file='GFS') # richiede set_date sopra
-elif model_env == 2:
+elif model_environment == 2:
     date = datetime.datetime(year=2024, month=4, day=5, hour=18)  #CAMBIARE QUESTA DATA 
     Env = Environment(
         latitude=latitude_rampa,
@@ -123,7 +137,7 @@ elif model_env == 2:
         #datum="WGS84",
     )
     Env.set_atmospheric_model(type='Forecast',file='GFS',launchdate=date)
-elif model_env == 3: 
+elif model_environment == 3: 
     Env.set_atmospheric_model(
     type="custom_atmosphere",
     pressure=None, # None mette la International Standard Atmosphere
@@ -136,15 +150,11 @@ elif model_env == 3:
 else:
     raise "modello vento non valito"
 
-'''Per modificare l'atmopheric model bisogna cambiare la variabile model_env:
-    1)GFS, vengono utilizzati gli ultimi dati atmosferci disponibili
-    2)GFS, vengono utlizzati dati del giorno impostato nella variabile date, impostata nell' elif; non si 
-    possono mettere date più lontane ai 10gg e l'ora deve essere0scelta tra 00, 6, 12, 18 UTC
-    3)CUSTOM ATMOSPHERE, imposti i venti, temperatura, presisone come vuoi 
-    4)ALTRE ATMOSFERE 
-'''
+
 
 ### MARK: MINERVA 
+
+if payload_release and comparing_flights: raise Exception("Non ancora implementata simulazione con rilascio payload e comparazione di diversi assetti di volo, impostare 'payload_release' su False")
 
 if payload_release: Minerva_mass+=payload_mass
 Minerva = Rocket(
