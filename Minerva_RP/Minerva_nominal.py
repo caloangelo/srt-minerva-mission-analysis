@@ -75,9 +75,18 @@ cd_s_drogue_parachute = 0.8*0.28
 noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
 
-# CAMBIARE QUA PER SIMULARE I FAILURE
+# Failure Simulation Parameters
 drogue_trigger = 'apogee'
 main_trigger = 450
+
+# Compare Flights Parameters
+comparing_flights = True  
+comparing_inclinations = [85, 75, 60]
+comparing_headings = [90, 135]
+#True se si vogliono simulare più traiettorie al variare dei parametri qui sopra
+#False per simulare singola traiettoria
+# SE TRUE impostare payload realease su False
+
 
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
@@ -136,20 +145,6 @@ else:
 '''
 
 ### MARK: MINERVA 
-
-# Minerva_mass = 6.972 # without motor
-# Minerva_inertia = (4.078, 4.078, 0.015)
-# Rail_length, Inclination, Heading = Rail_length, 87, 180
-# buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
-# cd_s_main_parachute = 1.21*1.4741
-# cd_s_drogue_parachute = 0.8*0.28
-# noise_drogue = (0, 8.3, 0.5)
-# noise_main = (0, 8.3, 0.5)
-
-# filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
-# #print(filepath)
-# power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
-# power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 
 Minerva = Rocket(
     radius=od.Naso_aftradius, #OR
@@ -269,6 +264,7 @@ test_flight = Flight(
     terminate_on_apogee=payload_release,
     name="Minerva flight with payload"
 )
+
 if payload_release:
     descent_without_payload = Flight(
         rocket=Minerva_without_payload, 
@@ -290,33 +286,49 @@ if payload_release:
         name="Minerva descent without payload",
         initial_solution=test_flight
     )
+    flights = [test_flight, descent_without_payload, payload_descent]
         
 
-
+if comparing_flights:
+    flights=[]
+    for heading in comparing_headings:
+        for inclination in comparing_inclinations:
+            flight = Flight(
+                environment=Env,
+                rocket=Minerva,
+                rail_length=Rail_length,
+                inclination=inclination,
+                heading=heading,
+                name=f"Incl {inclination} Head {heading}",
+            )
+            flights.append(flight)
+comparing_flights = True if payload_release else comparing_flights #riaggiorno per entrare nell'if dopo
 
 ### MARK: PLOTS AND DATA EXTRACTION 
 
-if not payload_release:
-
+if not payload_release and not comparing_flights:
+    
     #test_flight.export_kml(file_name="test_flight.kml")
     #test_flight.all_info()
     test_flight.info()
     #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
-
-if payload_release:
-
-    Hold_on_plot = CompareFlights(
-    [test_flight, descent_without_payload, payload_descent]
-    )
+    pass
+if comparing_flights:
+    
+    Hold_on_plot = CompareFlights(flights)
     Hold_on_plot.trajectories_3d(legend=True)
-    Hold_on_plot.positions()#
+    Hold_on_plot.positions()
     Hold_on_plot.velocities()
     Hold_on_plot.accelerations()
     Hold_on_plot.aerodynamic_forces()
     # Hold_on_plot.aerodynamic_moments()
     # Hold_on_plot.angles_of_attack()
-    # Minerva_without_payload.info()
-    # payload.info()
+    pass
+    if payload_release:
+        # test_flight.info()
+        # Minerva_without_payload.info()
+        # payload.info()
+        pass
 
     
 #Env.all_info()
