@@ -63,7 +63,7 @@ payload_release  = False
 payload_mass = 1.000 ; payload_inertia = (0.1, 0.1, 0.001)
 payload_power_off_drag = 0.5 ; payload_power_on_drag = 0.5
 
-Minerva_mass = 6.972 #+ payload_mass # without motor
+Minerva_mass = 6.972 # without motor
 Minerva_inertia = (4.078, 4.078, 0.015)
 
 Rail_length, Inclination, Heading = 3, 87, 180
@@ -146,6 +146,7 @@ else:
 
 ### MARK: MINERVA 
 
+if payload_release: Minerva_mass+=payload_mass
 Minerva = Rocket(
     radius=od.Naso_aftradius, #OR
     mass=Minerva_mass,    #OR
