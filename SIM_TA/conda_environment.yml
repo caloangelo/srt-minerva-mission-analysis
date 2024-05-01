@@ -1,0 +1,9 @@
+name: Mission_Analysis_Minerva_RP
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python==3.10.11
+  - rocketpy
+  - imageio
+  - jupyter
