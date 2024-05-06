@@ -253,8 +253,8 @@ def mc_sim(num_simulations, RAMP_Inclination, RAMP_Heading, RAMP_Rail_length):
         "rail_length": (RAMP_Rail_length, 0.0005),
         # Parachute Details - run help(Rocket) for more information
         # Drag coefficient times reference area for the drogue and main chute (m^2)
-        "cd_s_drogue": (drogue_trigger, 0),
-        "cd_s_main": (main_trigger, 0),
+        "cd_s_drogue": (cd_s_drogue_parachute, 0),
+        "cd_s_main": (cd_s_main_parachute, 0),
         # Time delay between parachute ejection signal is detected and parachute is inflated (s)
         "lag_rec": (0, 0),
         "lag_rec_main": (0, 0),

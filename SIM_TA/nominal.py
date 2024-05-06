@@ -24,11 +24,11 @@ Rocket_inertia = (0.01, 0.1, 0.001)
 Rail_length, Inclination, Heading = 5, 85, 200
 
 cd_s_main_parachute = 0.4*0.6
-cd_s_drogue_parachute = 0.1*0.1
+cd_s_drogue_parachute = 0.4*0.6
 
 # CAMBIARE QUA PER SIMULARE I FAILURE
-drogue_trigger = 320
-main_trigger = 150
+drogue_trigger = 'apogee'
+main_trigger = 0
 
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
