@@ -89,24 +89,11 @@ def export_flight_data(flight_setting, flight_data, exec_time):
         flight_result["drogue_inflated_time"] = 0
         flight_result["drogue_inflated_velocity"] = 0
 
- 
-
-
     # Write flight setting and results to file
     dispersion_input_file.write(str(flight_setting) + "\n")
     dispersion_output_file.write(str(flight_result) + "\n")
-
 def export_flight_error(flight_setting):
     dispersion_error_file.write(str(flight_setting) + "\n")
-# def drogue_trigger_fun(p, h, y):
-#     # Check if rocket is going down, i.e. if it has passed the apogee
-#     vertical_velocity = y[5]
-#     # Return true to activate parachute once the vertical velocity is negative
-#     return True if vertical_velocity < 0 and altitude_ejection_drogue=='apogee' else False
-# def main_trigger_fun(p, h, y):
-#     vertical_velocity = y[5]
-#     altitude = y[2]
-#     return True if vertical_velocity<0 and altitude<=altitude_ejection_main else False
 def controller_function(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
 ):
