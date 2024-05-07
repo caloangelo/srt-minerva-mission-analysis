@@ -146,7 +146,7 @@ elif model_environment == 3:
     # wind_v=[(0, -2), (500, 3), (1600, 2)],
     )
     Env.set_elevation(1415)
-    print('CUSTOM ATMOSPHERE')
+    
 else:
     raise "modello vento non valito"
 
@@ -321,7 +321,7 @@ if not payload_release and not comparing_flights:
     
     #test_flight.export_kml(file_name="test_flight.kml")
     #test_flight.all_info()
-    test_flight.info()
+    #test_flight.info()
     #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
     pass
 if comparing_flights:
