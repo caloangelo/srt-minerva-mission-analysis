@@ -40,6 +40,9 @@ dispersion_results = {
     "drogue_triggerTime": [],
     "drogue_inflated_time": [],
     "drogue_inflated_velocity": [],
+    "main_triggerTime": [],
+    "main_inflated_time": [],
+    "main_inflated_velocity": [],
     "execution_time": [],
 }
 

@@ -17,6 +17,7 @@ from Minerva_nominal import Minerva as Min_nom
 from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute,main_trigger,drogue_trigger
 
 
+
 def flight_settings(analysis_parameters, total_number):
     i = 0
     while i < total_number:
@@ -61,6 +62,7 @@ def export_flight_data(flight_setting, flight_data, exec_time):
     }
 
     # Take care of parachute results
+
     if len(flight_data.parachute_events) > 0:
         flight_result["drogue_triggerTime"] = flight_data.parachute_events[0][0]
         flight_result["drogue_inflated_time"] = (
@@ -69,25 +71,42 @@ def export_flight_data(flight_setting, flight_data, exec_time):
         flight_result["drogue_inflated_velocity"] = flight_data.speed(
             flight_data.parachute_events[0][0] + flight_data.parachute_events[0][1].lag
         )
+        try:
+            flight_result["main_triggerTime"] = flight_data.parachute_events[1][0]
+            flight_result["main_inflated_time"] = (
+                flight_data.parachute_events[1][0] + flight_data.parachute_events[1][1].lag
+            )
+            flight_result["main_inflated_velocity"] = flight_data.speed(
+                flight_data.parachute_events[1][0] + flight_data.parachute_events[1][1].lag
+            )
+        except:
+            flight_result["main_triggerTime"] = 0
+            flight_result["main_inflated_time"] = 0
+            flight_result["main_inflated_velocity"] = 0
+
     else:
         flight_result["drogue_triggerTime"] = 0
         flight_result["drogue_inflated_time"] = 0
         flight_result["drogue_inflated_velocity"] = 0
 
+ 
+
+
     # Write flight setting and results to file
     dispersion_input_file.write(str(flight_setting) + "\n")
     dispersion_output_file.write(str(flight_result) + "\n")
+
 def export_flight_error(flight_setting):
     dispersion_error_file.write(str(flight_setting) + "\n")
-def drogue_trigger_fun(p, h, y):
-    # Check if rocket is going down, i.e. if it has passed the apogee
-    vertical_velocity = y[5]
-    # Return true to activate parachute once the vertical velocity is negative
-    return True if vertical_velocity < 0 and altitude_ejection_drogue=='apogee' else False
-def main_trigger_fun(p, h, y):
-    vertical_velocity = y[5]
-    altitude = y[2]
-    return True if vertical_velocity<0 and altitude<=altitude_ejection_main else False
+# def drogue_trigger_fun(p, h, y):
+#     # Check if rocket is going down, i.e. if it has passed the apogee
+#     vertical_velocity = y[5]
+#     # Return true to activate parachute once the vertical velocity is negative
+#     return True if vertical_velocity < 0 and altitude_ejection_drogue=='apogee' else False
+# def main_trigger_fun(p, h, y):
+#     vertical_velocity = y[5]
+#     altitude = y[2]
+#     return True if vertical_velocity<0 and altitude<=altitude_ejection_main else False
 def controller_function(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
 ):
@@ -172,11 +191,9 @@ motor = K735
 Rail_length, Inclination, Heading = 3, 87, 180
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
-altitude_ejection_main = main_trigger
-altitude_ejection_drogue = drogue_trigger
 if main_trigger == 0 or drogue_trigger == 0:
-    print(Fore.RED+f"Drogue ejecting at: {altitude_ejection_drogue} m")
-    print(Fore.RED+f"Main ejecting at: {altitude_ejection_main} m")
+    print(Fore.RED+f"Drogue ejecting at: {drogue_trigger} m")
+    print(Fore.RED+f"Main ejecting at: {main_trigger} m")
     print(Style.RESET_ALL)
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 fins_number = 4
@@ -307,8 +324,7 @@ initial_cpu_time = process_time()
 
 ### ITERATING OVER FLIGHT SETTINGS ###
 #out = display("Starting", display_id=True)
-
-print(' ') # per mandare a capo eventuali warning
+    
 for setting in flight_settings(analysis_parameters, number_of_simulations):
     start_time = process_time()
     i += 1
@@ -387,7 +403,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     Drogue = Minerva.add_parachute(
         "Drogue",
         cd_s=setting["cd_s_drogue"],
-        trigger=drogue_trigger_fun,
+        trigger=drogue_trigger,
         sampling_rate=105,
         lag=setting["lag_rec"] + setting["lag_se"],
         noise=noise_drogue,
@@ -395,7 +411,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     Main = Minerva.add_parachute( 
         "Main",
         cd_s=setting["cd_s_main"],
-        trigger=main_trigger_fun,      
+        trigger=main_trigger,      
         sampling_rate= 105,
         lag=setting["lag_rec_main"] + setting["lag_se_main"], 
         noise=noise_main,
@@ -410,8 +426,8 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         override_rocket_drag=True, # se True il cd include razzo+aerofreni
         name="Minerva Air Brakes",
     )
-   
-   
+
+
     ### RUN TRAJECTORY SIMULATION ###
     try:
         test_flight = Flight(
