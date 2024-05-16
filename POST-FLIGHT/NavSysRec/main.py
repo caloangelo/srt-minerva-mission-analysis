@@ -9,26 +9,21 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 
 data = pd.read_csv(filepath + ".data/cooked/final_data.csv")
 
-# Rimuovi le righe con valori mancanti
 data.dropna(inplace=True)
 
-# Esaminiamo i nomi delle colonne lette
 print("Columns:", data.columns)
 
-# Se ci sono spazi aggiuntivi o altri caratteri non visibili, possiamo rimuoverli
 data.columns = data.columns.str.strip()  # Rimuove eventuali spazi aggiuntivi prima e dopo il nome della colonna
 
-# Ora possiamo estrarre i dati senza problemi
 accel_columns = ['A Value 1', 'A Value 2', 'A Value 3']
 
-# Estrai i dati dell'accelerometro
 accel_data = data.loc[:, accel_columns].values
 print(accel_data.shape)
 
-# Define the initial state and covariance
 initial_state = np.zeros(6)  # Assuming state is [x, y, z, vx, vy, vz]
 initial_covariance = np.eye(6)  # Start with the identity matrix
 
+# chatgpt here to bottom (it doesn't work)
 # Convert timestamps to seconds
 timestamps = data['Time (ms)'].values / 1000.0
 
@@ -72,6 +67,8 @@ print(states)
 # Extract Estimated Position
 estimated_position = states[:, 3:]
 print(estimated_position)
+
+### chatgpt code ends here
 
 # Plot the Trajectory
 fig = plt.figure()
