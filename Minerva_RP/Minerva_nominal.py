@@ -1,20 +1,21 @@
-
 from time import process_time, time
 from rocketpy import Environment, Rocket, SolidMotor, Flight
 from rocketpy.plots.compare import CompareFlights
 import datetime
 from motors.motors_used import L1350, K1085, K735
+from Funzionators.Interpolatorz import reader_lut
 import Funzionators.OrkDecoder as od
 import os
 import matplotlib.pyplot as plt
 
-def controller_function(
+def controller_function_lut(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
     ):
     # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
     altitude_ASL = state[2]
     altitude_AGL = altitude_ASL - Env.elevation
     vx, vy, vz = state[3], state[4], state[5]
+    previous_dep=0
 
     # Get winds in x and y directions
     wind_x, wind_y = Env.wind_velocity_x(altitude_ASL), Env.wind_velocity_y(altitude_ASL)
@@ -29,18 +30,20 @@ def controller_function(
     previous_state = state_history[-1]
     previous_vz = previous_state[5]
 
+    if time < motor.burn_out_time:
+        return None
+    if time >= motor.burn_out_time:    
+        total_airbrakes_deployment= reader_lut(altitude_AGL,vz,path_lut)
+        if total_airbrakes_deployment is not None:
+            previous_dep = total_airbrakes_deployment
+            air_brakes.deployment_level = total_airbrakes_deployment
+        elif total_airbrakes_deployment == None:
+            air_brakes.deployment_level = previous_dep
+
     # If we wanted to we could get the returned values from observed_variables:
     # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
 
-    # Check if the rocket has reached burnout
-    if time < motor.burn_out_time:
-        return None
-    if time >= motor.burn_out_time and total_airbrakes_deployment==0:
-        air_brakes.deployment_level = 0
-    elif time >= motor.burn_out_time and total_airbrakes_deployment==1:
-        air_brakes.deployment_level = 1
-    else:
-        pass
+ 
 
 
 ### MARK: PARAMETERS 
@@ -68,7 +71,8 @@ model_environment = 3
 '''
 
 # Simulation Settings
-total_airbrakes_deployment = None
+total_airbrakes_deployment = 0
+
 '''
     CONTROLLER FUNCTION ONGOING (not a necessity)
     None: simulate variable and controlled deployment
@@ -99,10 +103,10 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
 cd_minerva_plus_airbrakes = filepath + "drag/cd_minerva+aerofreni.csv"
+path_lut= filepath + "lookuptable/lookuptable_finale.csv"
 
 
-
-### PROGRAMM START ###
+### MARK: PROGRAMM START 
     
 print('\033[92m'+"NOMINAL RUNNING..."+'\033[0m')
 initial_wall_time = time()
@@ -192,7 +196,7 @@ tail = Minerva.add_tail(
 )  
 air_brakes = Minerva.add_air_brakes(
     drag_coefficient_curve=cd_minerva_plus_airbrakes,
-    controller_function=controller_function,
+    controller_function=controller_function_lut,
     sampling_rate=10,
     reference_area=None,
     clamp=True, # mette 0 o 1 se questi valori vengono superati
@@ -320,7 +324,7 @@ comparing_flights = True if payload_release else comparing_flights #riaggiorno p
 if not payload_release and not comparing_flights:
     
     #test_flight.export_kml(file_name="test_flight.kml")
-    #test_flight.all_info()
+    test_flight.all_info()
     #test_flight.info()
     #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
     pass
