@@ -7,7 +7,9 @@ from Funzionators.Interpolatorz import reader_lut
 import Funzionators.OrkDecoder as od
 import os
 import matplotlib.pyplot as plt
+import numpy as np
 
+state_history_Rocket = []
 def controller_function_lut(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
     ):
@@ -43,6 +45,7 @@ def controller_function_lut(
     # If we wanted to we could get the returned values from observed_variables:
     # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
 
+    state_history_Rocket.append(state_history)
  
 
 
@@ -59,6 +62,8 @@ noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
 drogue_trigger = 'apogee'
 main_trigger = 450
+
+save_state = True
 
 motor = K735
 model_environment = 3
@@ -324,8 +329,8 @@ comparing_flights = True if payload_release else comparing_flights #riaggiorno p
 if not payload_release and not comparing_flights:
     
     #test_flight.export_kml(file_name="test_flight.kml")
-    test_flight.all_info()
-    #test_flight.info()
+    # test_flight.all_info()
+    test_flight.info()
     #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
     pass
 if comparing_flights:
@@ -360,4 +365,12 @@ print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total 
 
 ### MARK: DATA EXTRACTION 
 
-test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)
+# test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)
+
+state_history_Rocket = state_history_Rocket[-1]
+# print(state_history_Rocket[-1])
+
+
+## Save state 
+if False:
+    np.savetxt('state_history_Rocket.csv', state_history_Rocket, delimiter=',')

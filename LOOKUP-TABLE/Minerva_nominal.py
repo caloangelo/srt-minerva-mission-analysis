@@ -42,6 +42,8 @@ def controller_function(
     else:
         pass
 
+    # print(state_history)
+
 
 ### MARK: PARAMETERS 
 

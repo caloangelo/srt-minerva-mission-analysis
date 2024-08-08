@@ -1,1 +1,1 @@
-Completed 10 iterations successfully. Total CPU time: 2.796875 s. Total wall time: 6.584996223449707 s
+Completed 1 iterations successfully. Total CPU time: 0.125 s. Total wall time: 0.49443960189819336 s

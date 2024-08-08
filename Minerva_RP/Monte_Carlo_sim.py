@@ -14,7 +14,8 @@ from colorama import Fore,Back,Style
 from motors.motors_used import L1350, K1085, K735
 from Funzionators import OrkDecoder as od
 from Minerva_nominal import Minerva as Min_nom
-from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute,main_trigger,drogue_trigger
+from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute,main_trigger,drogue_trigger,path_lut
+from Funzionators.Interpolatorz import reader_lut
 
 
 
@@ -94,13 +95,15 @@ def export_flight_data(flight_setting, flight_data, exec_time):
     dispersion_output_file.write(str(flight_result) + "\n")
 def export_flight_error(flight_setting):
     dispersion_error_file.write(str(flight_setting) + "\n")
-def controller_function(
+state_history_Rocket = []
+def controller_function_lut(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
-):
+    ):
     # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
     altitude_ASL = state[2]
     altitude_AGL = altitude_ASL - Env.elevation
     vx, vy, vz = state[3], state[4], state[5]
+    previous_dep=0
 
     # Get winds in x and y directions
     wind_x, wind_y = Env.wind_velocity_x(altitude_ASL), Env.wind_velocity_y(altitude_ASL)
@@ -115,44 +118,24 @@ def controller_function(
     previous_state = state_history[-1]
     previous_vz = previous_state[5]
 
+    print("a")
+    if time < motor.burn_out_time:
+        print("c")
+        return None
+    if time >= motor.burn_out_time:  
+        print("d")  
+        total_airbrakes_deployment= reader_lut(altitude_AGL,vz,path_lut)
+        if total_airbrakes_deployment is not None:
+            previous_dep = total_airbrakes_deployment
+            air_brakes.deployment_level = total_airbrakes_deployment
+        elif total_airbrakes_deployment == None:
+            air_brakes.deployment_level = previous_dep
+
+    print("b")
     # If we wanted to we could get the returned values from observed_variables:
     # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
-
-    # Check if the rocket has reached burnout
-    if time < motor.burn_out_time:
-        return None
-    if time >= motor.burn_out_time and total_airbrakes_deployment==0:
-        air_brakes.deployment_level = 0
-    elif time >= motor.burn_out_time and total_airbrakes_deployment==1:
-        air_brakes.deployment_level = 1
-    else:
-        pass
-
-    # IMPLEMENTARE LOOKUPTABLE??????
-    # # Else calculate the deployment level
-    # else:
-    #     # Controller logic
-    #     new_deployment_level = (
-    #         air_brakes.deployment_level + 0.1 * vz + 0.01 * previous_vz**2
-    #     )
-
-    #     # Limiting the speed of the air_brakes to 0.2 per second
-    #     # Since this function is called every 1/sampling_rate seconds
-    #     # the max change in deployment level per call is 0.2/sampling_rate
-    #     max_change = 0.2 / sampling_rate
-    #     lower_bound = air_brakes.deployment_level - max_change
-    #     upper_bound = air_brakes.deployment_level + max_change
-    #     new_deployment_level = min(max(new_deployment_level, lower_bound), upper_bound)
-
-    #     air_brakes.deployment_level = new_deployment_level
-
-
-    # Return variables of interest to be saved in the observed_variables list
-    return (
-        time,
-        air_brakes.deployment_level,
-        air_brakes.drag_coefficient(air_brakes.deployment_level, mach_number),
-    )
+    print(state_history)
+    state_history_Rocket.append(state_history)
 
 print('\033[92m'+"MONTE CARLO RUNNING..."+'\033[0m')
 
@@ -172,7 +155,9 @@ IMPOSTAZIONE AEROFRENI DEPLOYMENT LEVEL
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 
-number_of_simulations = 10 #range 5000-50000
+save_state = True
+
+number_of_simulations = 1 #range 5000-50000
 
 motor = K735
 Rail_length, Inclination, Heading = 3, 87, 180
@@ -186,7 +171,7 @@ buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 fins_number = 4
 noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
-total_airbrakes_deployment = None ### CONTROLLER FUNCTION DA PROGRAMMARE(ora non necessaria)
+# total_airbrakes_deployment = None ### CONTROLLER FUNCTION DA PROGRAMMARE(ora non necessaria)
 # None: simula il deployment variabile,
 # 0: aerofreni totalmente retratti per tutta la simulazione
 # 1: aerofreni totalmente estratti per tutta la simulazione
@@ -405,7 +390,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     )
     air_brakes = Minerva.add_air_brakes(
         drag_coefficient_curve=filepath + "drag/cd_minerva+aerofreni.csv",
-        controller_function=controller_function,
+        controller_function=controller_function_lut,
         sampling_rate=10,
         reference_area=None,
         clamp=True, # mette 0 o 1 se questi valori vengono superati
@@ -439,6 +424,11 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
         f"Curent iteration: {i:06d} | Average Time per Iteration: {(process_time() - initial_cpu_time)/i:2.6f} s"
     )
 
+    ## Save state 
+    if save_state:
+        np.savetxt('state_history_Rocket_mc.csv', state_history_Rocket, delimiter=',')
+
+
 
 ### PRINT, SAVE AND CLOSE ##
 final_string = f"Completed {i} iterations successfully. Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"
@@ -453,4 +443,4 @@ dispersion_error_file.close()
 
 
 ### LANCIA IN AUTOMATICO Monte_Carlo_plotter.py
-import Monte_Carlo_plotter
+# import Monte_Carlo_plotter
