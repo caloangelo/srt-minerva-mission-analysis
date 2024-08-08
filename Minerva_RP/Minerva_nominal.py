@@ -76,7 +76,7 @@ model_environment = 3
 '''
 
 # Simulation Settings
-total_airbrakes_deployment = 0
+# total_airbrakes_deployment = total_airbrakes_deployment
 
 '''
     CONTROLLER FUNCTION ONGOING (not a necessity)

@@ -95,10 +95,11 @@ def export_flight_data(flight_setting, flight_data, exec_time):
     dispersion_output_file.write(str(flight_result) + "\n")
 def export_flight_error(flight_setting):
     dispersion_error_file.write(str(flight_setting) + "\n")
+
 state_history_Rocket = []
 def controller_function_lut(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
-    ):
+    )->None:
     # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
     altitude_ASL = state[2]
     altitude_AGL = altitude_ASL - Env.elevation
@@ -118,12 +119,9 @@ def controller_function_lut(
     previous_state = state_history[-1]
     previous_vz = previous_state[5]
 
-    print("a")
     if time < motor.burn_out_time:
-        print("c")
         return None
     if time >= motor.burn_out_time:  
-        print("d")  
         total_airbrakes_deployment= reader_lut(altitude_AGL,vz,path_lut)
         if total_airbrakes_deployment is not None:
             previous_dep = total_airbrakes_deployment
@@ -131,10 +129,9 @@ def controller_function_lut(
         elif total_airbrakes_deployment == None:
             air_brakes.deployment_level = previous_dep
 
-    print("b")
     # If we wanted to we could get the returned values from observed_variables:
     # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
-    print(state_history)
+    # print(state_history[-1])
     state_history_Rocket.append(state_history)
 
 print('\033[92m'+"MONTE CARLO RUNNING..."+'\033[0m')
@@ -157,7 +154,7 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 
 save_state = True
 
-number_of_simulations = 1 #range 5000-50000
+number_of_simulations = 5 #range 5000-50000
 
 motor = K735
 Rail_length, Inclination, Heading = 3, 87, 180
@@ -296,7 +293,8 @@ initial_cpu_time = process_time()
 
 ### ITERATING OVER FLIGHT SETTINGS ###
 #out = display("Starting", display_id=True)
-    
+
+state_history_Rocket_mc = []
 for setting in flight_settings(analysis_parameters, number_of_simulations):
     start_time = process_time()
     i += 1
@@ -408,6 +406,8 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
             rail_length=setting["rail_length"],
             inclination=setting["inclination"],
             heading=setting["heading"],
+            time_overshoot=False,
+            terminate_on_apogee=True,
             max_time=600,
         )
         export_flight_data(setting, test_flight, process_time() - start_time)
@@ -425,9 +425,14 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     )
 
     ## Save state 
-    if save_state:
-        np.savetxt('state_history_Rocket_mc.csv', state_history_Rocket, delimiter=',')
+    state_history_Rocket = state_history_Rocket[-1]
+    for _, row in enumerate(state_history_Rocket):
+        state_history_Rocket_mc.append(state_history_Rocket[_])
+    # print(state_history_Rocket_mc)
 
+if save_state:
+    # print(state_history_Rocket_mc[0])
+    np.savetxt('state_history_Rocket_mc.csv', state_history_Rocket_mc, delimiter=',')
 
 
 ### PRINT, SAVE AND CLOSE ##
