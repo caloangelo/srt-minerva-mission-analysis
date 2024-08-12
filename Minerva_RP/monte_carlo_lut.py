@@ -453,7 +453,7 @@ for head in heading:
     state_history_Rocket_mc_heading.append(state_history_Rocket_mc_inclination)
             
 
-### ---> AI GENERATED (please understand how it works)
+### ---> AI GENERATED (please make sure it works)
 def flatten_state_history(state_history):
     flattened_data = []
     for h_idx, heading_data in enumerate(state_history):
