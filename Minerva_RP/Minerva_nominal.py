@@ -274,103 +274,105 @@ drogue = payload.add_parachute( # 25.3 m/s sotto a 25 m/s
 
 ### MARK: FLIGHT SIMULATION 
 
-test_flight = Flight(
-    rocket=Minerva, 
-    environment=Env, 
-    rail_length=Rail_length, 
-    inclination=Inclination, 
-    heading=Heading,
-    time_overshoot=False,
-    terminate_on_apogee=payload_release,
-    name="Minerva flight with payload"
-)
-
-if payload_release:
-    descent_without_payload = Flight(
-        rocket=Minerva_without_payload, 
-        environment=Env, 
-        rail_length=Rail_length, 
-        inclination=Inclination, 
-        heading=Heading,
-        time_overshoot=False,
-        name="Minerva descent without payload",
-        initial_solution=test_flight
-    )
-    payload_descent = Flight(
-        rocket=payload, 
-        environment=Env, 
-        rail_length=Rail_length, 
-        inclination=Inclination, 
-        heading=Heading,
-        time_overshoot=False,
-        name="Minerva descent without payload",
-        initial_solution=test_flight
-    )
-    flights = [test_flight, descent_without_payload, payload_descent]
+if __name__ == "__main__":
         
+    test_flight = Flight(
+        rocket=Minerva, 
+        environment=Env, 
+        rail_length=Rail_length, 
+        inclination=Inclination, 
+        heading=Heading,
+        time_overshoot=False,
+        terminate_on_apogee=payload_release,
+        name="Minerva flight with payload"
+    )
 
-if comparing_flights:
-    flights=[]
-    for heading in comparing_headings:
-        for inclination in comparing_inclinations:
-            flight = Flight(
-                environment=Env,
-                rocket=Minerva,
-                rail_length=Rail_length,
-                inclination=inclination,
-                heading=heading,
-                name=f"Incl {inclination} Head {heading}",
-            )
-            flights.append(flight)
-comparing_flights = True if payload_release else comparing_flights #riaggiorno per entrare nell'if dopo
-
-### MARK: PLOTS AND DATA EXTRACTION 
-
-if not payload_release and not comparing_flights:
-    
-    #test_flight.export_kml(file_name="test_flight.kml")
-    # test_flight.all_info()
-    test_flight.info()
-    #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
-    pass
-if comparing_flights:
-    
-    Hold_on_plot = CompareFlights(flights)
-    Hold_on_plot.trajectories_3d(legend=True)
-    Hold_on_plot.positions()
-    Hold_on_plot.velocities()
-    Hold_on_plot.accelerations()
-    Hold_on_plot.aerodynamic_forces()
-    # Hold_on_plot.aerodynamic_moments()
-    # Hold_on_plot.angles_of_attack()
-    pass
     if payload_release:
-        # test_flight.info()
-        # Minerva_without_payload.info()
-        # payload.info()
+        descent_without_payload = Flight(
+            rocket=Minerva_without_payload, 
+            environment=Env, 
+            rail_length=Rail_length, 
+            inclination=Inclination, 
+            heading=Heading,
+            time_overshoot=False,
+            name="Minerva descent without payload",
+            initial_solution=test_flight
+        )
+        payload_descent = Flight(
+            rocket=payload, 
+            environment=Env, 
+            rail_length=Rail_length, 
+            inclination=Inclination, 
+            heading=Heading,
+            time_overshoot=False,
+            name="Minerva descent without payload",
+            initial_solution=test_flight
+        )
+        flights = [test_flight, descent_without_payload, payload_descent]
+            
+
+    if comparing_flights:
+        flights=[]
+        for heading in comparing_headings:
+            for inclination in comparing_inclinations:
+                flight = Flight(
+                    environment=Env,
+                    rocket=Minerva,
+                    rail_length=Rail_length,
+                    inclination=inclination,
+                    heading=heading,
+                    name=f"Incl {inclination} Head {heading}",
+                )
+                flights.append(flight)
+    comparing_flights = True if payload_release else comparing_flights #riaggiorno per entrare nell'if dopo
+
+    ### MARK: PLOTS AND DATA EXTRACTION 
+
+    if not payload_release and not comparing_flights:
+        
+        #test_flight.export_kml(file_name="test_flight.kml")
+        # test_flight.all_info()
+        test_flight.info()
+        #test_flight.export_data(filepath+'extracted_data/MachVsTempo.csv', 'mach_number', time_step=0.1)
         pass
+    if comparing_flights:
+        
+        Hold_on_plot = CompareFlights(flights)
+        Hold_on_plot.trajectories_3d(legend=True)
+        Hold_on_plot.positions()
+        Hold_on_plot.velocities()
+        Hold_on_plot.accelerations()
+        Hold_on_plot.aerodynamic_forces()
+        # Hold_on_plot.aerodynamic_moments()
+        # Hold_on_plot.angles_of_attack()
+        pass
+        if payload_release:
+            # test_flight.info()
+            # Minerva_without_payload.info()
+            # payload.info()
+            pass
 
-    
-#Env.all_info()
+        
+    #Env.all_info()
 
-#air_brakes.all_info()
+    #air_brakes.all_info()
 
-#K1085.all_info()
-#L1350.all_info()
-#K735.all_info()
-    
-#Minerva.draw()
+    #K1085.all_info()
+    #L1350.all_info()
+    #K735.all_info()
+        
+    #Minerva.draw()
 
-print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
+    print('\033[92m'+f"Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"+'\033[0m')
 
-### MARK: DATA EXTRACTION 
+    ### MARK: DATA EXTRACTION 
 
-# test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)
+    # test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)
 
-state_history_Rocket = state_history_Rocket[-1]
-# print(state_history_Rocket[-1])
+    state_history_Rocket = state_history_Rocket[-1]
+    # print(state_history_Rocket[-1])
 
 
-## Save state 
-if False:
-    np.savetxt('state_history_Rocket.csv', state_history_Rocket, delimiter=',')
+    ## Save state 
+    if False:
+        np.savetxt('state_history_Rocket.csv', state_history_Rocket, delimiter=',')
