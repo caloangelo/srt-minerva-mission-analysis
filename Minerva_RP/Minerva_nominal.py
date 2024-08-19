@@ -47,7 +47,40 @@ def controller_function_lut(
 
     state_history_Rocket.append(state_history)
  
+def controller_function(
+    time, sampling_rate, state, state_history, observed_variables, air_brakes
+    ):
+    # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
+    altitude_ASL = state[2]
+    altitude_AGL = altitude_ASL - Env.elevation
+    vx, vy, vz = state[3], state[4], state[5]
+    previous_dep=0
 
+    # Get winds in x and y directions
+    wind_x, wind_y = Env.wind_velocity_x(altitude_ASL), Env.wind_velocity_y(altitude_ASL)
+
+    # Calculate Mach number
+    free_stream_speed = (
+        (wind_x - vx) * 2 + (wind_y - vy) * 2 + (vz) * 2
+    ) * 0.5
+    mach_number = free_stream_speed / Env.speed_of_sound(altitude_ASL)
+
+    # Get previous state from state_history
+    previous_state = state_history[-1]
+    previous_vz = previous_state[5]
+
+    if time < motor.burn_out_time:
+        return None
+    if time >= motor.burn_out_time:
+        if total_airbrakes_deployment is not None:
+            air_brakes.deployment_level = total_airbrakes_deployment
+        elif total_airbrakes_deployment == None:
+            air_brakes.deployment_level = 0
+
+    # If we wanted to we could get the returned values from observed_variables:
+    # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
+
+    state_history_Rocket.append(state_history)
 
 ### MARK: PARAMETERS 
 
@@ -76,7 +109,7 @@ model_environment = 3
 '''
 
 # Simulation Settings
-# total_airbrakes_deployment = total_airbrakes_deployment
+total_airbrakes_deployment = 0 # <-----------------------------------------------------------------------------------------------------
 
 '''
     CONTROLLER FUNCTION ONGOING (not a necessity)
@@ -201,7 +234,7 @@ tail = Minerva.add_tail(
 )  
 air_brakes = Minerva.add_air_brakes(
     drag_coefficient_curve=cd_minerva_plus_airbrakes,
-    controller_function=controller_function_lut,
+    controller_function=controller_function,
     sampling_rate=10,
     reference_area=None,
     clamp=True, # mette 0 o 1 se questi valori vengono superati
@@ -283,7 +316,7 @@ if __name__ == "__main__":
         inclination=Inclination, 
         heading=Heading,
         time_overshoot=False,
-        terminate_on_apogee=payload_release,
+        terminate_on_apogee=True, #payload_release,
         name="Minerva flight with payload"
     )
 
@@ -369,10 +402,17 @@ if __name__ == "__main__":
 
     # test_flight.export_data(filepath+'extracted_data/AccVsTempo.csv', 'acceleration', time_step=0.1)
 
-    state_history_Rocket = state_history_Rocket[-1]
-    # print(state_history_Rocket[-1])
+    state_history_Rocket = np.array(state_history_Rocket[-1])  # Usa solo l'ultimo stato
+    state_history_Rocket = state_history_Rocket[:, [3, 6, 0]]  # Estrai colonne z e vz
+    state_history_Rocket = np.insert(state_history_Rocket, state_history_Rocket.shape[1], total_airbrakes_deployment, axis=1)  # Aggiungi colonna di zeri
 
+    for idx, row_value in enumerate(state_history_Rocket[:,0]):
+            if state_history_Rocket[idx,2] > motor.burn_out_time+2:
+                state_history_Rocket = state_history_Rocket[idx:,:]
+                break
 
     ## Save state 
-    if False:
-        np.savetxt('state_history_Rocket.csv', state_history_Rocket, delimiter=',')
+    if total_airbrakes_deployment == 1:
+        np.savetxt('gamma_min.csv', state_history_Rocket, delimiter=',')
+    elif total_airbrakes_deployment == 0:
+        np.savetxt('gamma_max.csv', state_history_Rocket, delimiter=',')
