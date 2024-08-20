@@ -14,7 +14,7 @@ from colorama import Fore,Back,Style
 from motors.motors_used import L1350, K1085, K735
 from Funzionators import OrkDecoder as od
 from Minerva_nominal import Minerva as Min_nom
-from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute,main_trigger,drogue_trigger,path_lut
+from Minerva_nominal import Env,cd_s_main_parachute,cd_s_drogue_parachute,path_lut
 from Funzionators.Interpolatorz import reader_lut
 
 
@@ -95,12 +95,10 @@ def export_flight_data(flight_setting, flight_data, exec_time):
     dispersion_output_file.write(str(flight_result) + "\n")
 def export_flight_error(flight_setting):
     dispersion_error_file.write(str(flight_setting) + "\n")
-
-state_history_Rocket = []
 def controller_function_lut(
     time, sampling_rate, state, state_history, observed_variables, air_brakes
     ):
-    # state = [t, x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
+    # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
     altitude_ASL = state[2]
     altitude_AGL = altitude_ASL - Env.elevation
     vx, vy, vz = state[3], state[4], state[5]
@@ -133,6 +131,41 @@ def controller_function_lut(
     # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
     # print(state_history[-1])
     state_history_Rocket.append(state_history)
+def controller_function(
+    time, sampling_rate, state, state_history, observed_variables, air_brakes
+    ):
+    # state = [x, y, z, vx, vy, vz, e0, e1, e2, e3, wx, wy, wz]
+    altitude_ASL = state[2]
+    altitude_AGL = altitude_ASL - Env.elevation
+    vx, vy, vz = state[3], state[4], state[5]
+    previous_dep=0
+
+    # Get winds in x and y directions
+    wind_x, wind_y = Env.wind_velocity_x(altitude_ASL), Env.wind_velocity_y(altitude_ASL)
+
+    # Calculate Mach number
+    free_stream_speed = (
+        (wind_x - vx) ** 2 + (wind_y - vy) ** 2 + (vz) ** 2
+    ) ** 0.5
+    mach_number = free_stream_speed / Env.speed_of_sound(altitude_ASL)
+
+    # Get previous state from state_history
+    previous_state = state_history[-1]
+    previous_vz = previous_state[5]
+
+    timeplusdelta = motor.burn_out_time + 2     #tempo a cui si devono aprire gli aerofreni
+    if time < timeplusdelta:
+        return None
+    if time >= timeplusdelta:    
+        if total_airbrakes_deployment is not None:
+            air_brakes.deployment_level = total_airbrakes_deployment
+        elif total_airbrakes_deployment == None:
+            air_brakes.deployment_level = 0
+
+    # If we wanted to we could get the returned values from observed_variables:
+    # returned_time, deployment_level, drag_coefficient = observed_variables[-1]
+    # print(state_history[-1])
+    state_history_Rocket.append(state_history)
 
 print('\033[92m'+"MONTE CARLO RUNNING..."+'\033[0m')
 
@@ -148,22 +181,37 @@ y, dipende da come il programma ci lavora runnando il codice (fare test in debug
 
 IMPOSTAZIONE AEROFRENI DEPLOYMENT LEVEL
 """
-
+state_history_Rocket = []
 filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 #print(filepath)
 
 save_state = True
 
-number_of_simulations = 10 #range 5000-50000
+del_burnout = False
+delta=2 #tempo depo il burnout per aprire gli aerofreni
+
+'''
+se si vuole salvare lo stato mettere save_state == True: 
+gli stati ad ogni istanti vengono salvati in un file csv (Dati_lut.csv) in cui le righe rappresentano gli istanti di tempo e le colonne rispettivamente quota, velocità e tempo in volo(z,vz,t); se presenti più simulazioni, 
+vengono aggiunte altre 3 colonne: 
+es. 3 simulazioni 
+z(1) vz(1) t(1) z(2) vz(2) t(2)  ----> rappresentano le colonne e il numero tra parentesi è la simulazione a cui sono legate
+
+Se non si vogliono salvare gli istanti precedenti al burnout + delta si deve porre del_burnout == True 
+
+NOTA: Queste opzioni sono state eseguite per la generazione di lookuptable, se si vuole ottenere altri dati dallo stato andare a modificare la sezione save_state 
+'''
+
+number_of_simulations = 4 #range 5000-50000
 
 motor = K735
 Rail_length, Inclination, Heading = 3, 87, 180
+main_trigger=450
+drogue_trigger="apogee"
+
 power_off_drag_rocket = filepath + "drag/cd_minerva.csv"
 power_on_drag_rocket = filepath + "drag/cd_minerva.csv"
-if main_trigger == 0 or drogue_trigger == 0:
-    print(Fore.RED+f"Drogue ejecting at: {drogue_trigger} m")
-    print(Fore.RED+f"Main ejecting at: {main_trigger} m")
-    print(Style.RESET_ALL)
+
 buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 fins_number = 4
 noise_drogue = (0, 8.3, 0.5)
@@ -174,6 +222,8 @@ total_airbrakes_deployment = 0 ### CONTROLLER FUNCTION DA PROGRAMMARE(ora non ne
 # 1: aerofreni totalmente estratti per tutta la simulazione
 
 filename = filepath + "dispersion_analysis_outputs/minerva"
+timeplusdelta = motor.burn_out_time + delta
+
 
 ### PARAMETRI D'ANALISI ###
 '''
@@ -181,6 +231,10 @@ valori SICURI: [valore]
 valori diversi ma con equa distrubizione probabilistica: [valore1,...,valoreN]
 valori soggetti ad errori: (valore,|errore|) 
 '''
+if main_trigger == 0 or drogue_trigger == 0:
+    print(Fore.RED+f"Drogue ejecting at: {drogue_trigger} m")
+    print(Fore.RED+f"Main ejecting at: {main_trigger} m")
+    print(Style.RESET_ALL)
 
 analysis_parameters = {
     # Mass Details
@@ -294,7 +348,6 @@ initial_cpu_time = process_time()
 ### ITERATING OVER FLIGHT SETTINGS ###
 #out = display("Starting", display_id=True)
 
-state_history_Rocket_mc = []
 for setting in flight_settings(analysis_parameters, number_of_simulations):
     start_time = process_time()
     i += 1
@@ -388,7 +441,7 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
     )
     air_brakes = Minerva.add_air_brakes(
         drag_coefficient_curve=filepath + "drag/cd_minerva+aerofreni.csv",
-        controller_function=controller_function_lut,
+        controller_function=controller_function,
         sampling_rate=10,
         reference_area=None,
         clamp=True, # mette 0 o 1 se questi valori vengono superati
@@ -426,48 +479,48 @@ for setting in flight_settings(analysis_parameters, number_of_simulations):
 
     ## Save state 
 
-    # Converti lo stato in un array numpy
-    state_history_Rocket = np.array(state_history_Rocket[-1])  # Usa solo l'ultimo stato
+    if save_state == True:
+        state_history_Rocket = np.array(state_history_Rocket[-1])  # Usa solo l'ultimo stato
+        # Estrai i dati necessari
+        state_history_Rocket_lut = state_history_Rocket[:, [3, 6, 0]]  # Estrai colonne z e vz
+        # Si tolgono i primi istanti (prima del burnou + un delta a scelta) alla simulaizone corrente 
+        if del_burnout == True:
+            for idx, row_value in enumerate(state_history_Rocket_lut[:,0]):
+                if state_history_Rocket_lut[idx,2] > timeplusdelta:
+                    state_history_Rocket_lut = state_history_Rocket_lut[idx:,:]
+                    break
+        state_history_Rocket = []
+        
+        # Creazione stato come array per poi salvarlo
+        if 'state_history_Rocket_final' not in locals():
+            #Creo una tabella di zeri
+            state_history_Rocket_final = np.zeros((state_history_Rocket_lut.shape[0], number_of_simulations * 3))
+        else:
+            # Estrai la dimensione attuale di state_history_Rocket_final
+            current_shape = state_history_Rocket_final.shape[0]
+        
+            # Espandi state_history_Rocket_final se necessario
+            if current_shape < state_history_Rocket_lut.shape[0]:
+                state_history_Rocket_final = np.vstack([state_history_Rocket_final, 
+                                                        np.zeros((state_history_Rocket_lut.shape[0] - current_shape, 
+                                                                state_history_Rocket_final.shape[1]))])
+            #Espandi state_history_Rocket_lut se necessario
+            elif current_shape > state_history_Rocket_lut.shape[0]:
+                state_history_Rocket_lut = np.vstack([state_history_Rocket_lut, 
+                                                np.zeros((current_shape - state_history_Rocket_lut.shape[0], 
+                                                            state_history_Rocket_lut.shape[1]))])
 
-    # Estrai i dati necessari
-    state_history_Rocket_lut = state_history_Rocket[:, [3, 6]]  # Estrai colonne z e vz
-    state_history_Rocket = []
-    state_history_Rocket_lut = np.insert(state_history_Rocket_lut, state_history_Rocket_lut.shape[1], 0, axis=1)  # Aggiungi colonna di zeri
+        #Scrivo l'array finale in base alla simulazione corrente
+        state_history_Rocket_final[:, (i-1)  * 3:i  * 3] = state_history_Rocket_lut[:,:]
+        del state_history_Rocket_lut
 
-    # Prepara lo stato finale
-    if 'state_history_Rocket_final' not in locals():
-        state_history_Rocket_final = np.zeros((state_history_Rocket_lut.shape[0], number_of_simulations * 3))
-    else:
-        # Estrai la dimensione attuale di state_history_Rocket_final
-        current_shape = state_history_Rocket_final.shape[0]
-    
-        # Espandi state_history_Rocket_final se necessario
-        if current_shape < state_history_Rocket_lut.shape[0]:
-            state_history_Rocket_final = np.vstack([state_history_Rocket_final, 
-                                                     np.zeros((state_history_Rocket_lut.shape[0] - current_shape, 
-                                                               state_history_Rocket_final.shape[1]))])
-        elif current_shape > state_history_Rocket_lut.shape[0]:
-            state_history_Rocket_lut = np.vstack([state_history_Rocket_lut, 
-                                               np.zeros((current_shape - state_history_Rocket_lut.shape[0], 
-                                                         state_history_Rocket_lut.shape[1]))])
-
-    # Salva i dati nello stato finale
-    # print(state_history_Rocket_lut)
-    state_history_Rocket_final[:, (i-1)  * 3:i  * 3] = state_history_Rocket_lut[:,:]
-    del state_history_Rocket_lut
-
-    # Ritorna lo stato finale
+#Salvataggio file .csv per gli stati
+if save_state == True:
+    # Ritorna lo stato finale come State_History
     State_History = state_history_Rocket_final
 
-np.savetxt("palle.csv",State_History,delimiter=",")
-
-
-        # print(state_history_Rocket.shape[1])
-        # print(np.max(state_history_Rocket[:,3]))
-        # print(np.max(state_history_Rocket[:,6]))  
-        # print(state_history_Rocket_lut[-1,:])  
-        
-
+    namefile= "Dati_lut_" + str(total_airbrakes_deployment)+".csv"
+    np.savetxt(namefile, State_History, delimiter=",")   
 
 ### PRINT, SAVE AND CLOSE ##
 final_string = f"Completed {i} iterations successfully. Total CPU time: {process_time() - initial_cpu_time} s. Total wall time: {time() - initial_wall_time} s"
