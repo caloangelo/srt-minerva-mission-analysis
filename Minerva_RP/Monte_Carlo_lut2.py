@@ -187,7 +187,7 @@ filepath = os.path.dirname(os.path.realpath(__file__)).replace("\\", "/") + "/"
 
 save_state = True
 
-del_burnout = False
+del_burnout = True
 delta=2 #tempo depo il burnout per aprire gli aerofreni
 
 '''
@@ -202,7 +202,7 @@ Se non si vogliono salvare gli istanti precedenti al burnout + delta si deve por
 NOTA: Queste opzioni sono state eseguite per la generazione di lookuptable, se si vuole ottenere altri dati dallo stato andare a modificare la sezione save_state 
 '''
 
-number_of_simulations = 4 #range 5000-50000
+number_of_simulations = 1000 #range 5000-50000
 
 motor = K735
 Rail_length, Inclination, Heading = 3, 87, 180
@@ -216,7 +216,7 @@ buttons_position_Minerva = (1.4, 0.5, 45) # upper, lower, angular
 fins_number = 4
 noise_drogue = (0, 8.3, 0.5)
 noise_main = (0, 8.3, 0.5)
-total_airbrakes_deployment = 0 ### CONTROLLER FUNCTION DA PROGRAMMARE(ora non necessaria)
+total_airbrakes_deployment = 0.4 ### CONTROLLER FUNCTION DA PROGRAMMARE(ora non necessaria)
 # None: simula il deployment variabile,
 # 0: aerofreni totalmente retratti per tutta la simulazione
 # 1: aerofreni totalmente estratti per tutta la simulazione

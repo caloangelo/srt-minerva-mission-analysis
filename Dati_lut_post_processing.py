@@ -3,6 +3,8 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import UnivariateSpline
+import os
+from tqdm import tqdm
 
 def load_data(airbrakes_sims_csv):
     
@@ -100,18 +102,32 @@ def sim_filter(palle_df, gamma_min_df, gamma_max_df):
     
     return filtered_df
 
-def main(palle_csv):
+def process_all_csv_in_raw():
+    raw_folder_path = os.path.join('Dati_lut', 'raw_but_in_rows')
+    
+    csv_files = [file for file in os.listdir(raw_folder_path) if file.endswith('.csv')]
+    
+    for file in tqdm(csv_files, desc="Processing CSV"):
+        file_path = os.path.join(raw_folder_path, file)
+        main(file_path)
 
-    palle, gamma_min, gamma_max = load_data(palle_csv)
-    plot_gamma(gamma_min, gamma_max)
+def main(lut_csv):
+    palle, gamma_min, gamma_max = load_data(lut_csv)
+    # plot_gamma(gamma_min, gamma_max)
     
     palle_postprocessed = sim_filter(palle, gamma_min, gamma_max)
-    palle_postprocessed.to_csv('palle_postprocessed.csv', index=False)
-
-    plot_postprocessed(palle_csv)
-    plot_postprocessed('palle_postprocessed.csv')
-
+    
+    base_dir = os.path.dirname(lut_csv)
+    postprocessed_dir = os.path.join(base_dir, '../postprocessed')
+    
+    base_name = os.path.splitext(os.path.basename(lut_csv))[0]
+    output_csv = os.path.join(postprocessed_dir, f"{base_name}_postprocessed.csv")
+    
+    palle_postprocessed.to_csv(output_csv, index=False)
+    
+    # plot_postprocessed(lut_csv)
+    plot_postprocessed(output_csv)
 
 if __name__ == "__main__":
-    palle_csv = 'Dati_lut_0.06666667.csv'
-    main(palle_csv)
+    process_all_csv_in_raw()
+    print('Done.')
