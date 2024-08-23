@@ -3,3 +3,5 @@
 *.pyc
 /Minerva_RP/__pycache__
 dispersion_analysis_outputs
+Dati_lut/*
+Dati_lut\*
