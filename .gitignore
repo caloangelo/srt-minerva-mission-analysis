@@ -17,3 +17,8 @@ Desktop.ini
 # Simulation outputs
 dispersion_analysis_outputs/
 Dati_lut/
+
+# External repositories
+/OpenRocket/
+/RocketPy_LOCALE/
+/poliastro/
