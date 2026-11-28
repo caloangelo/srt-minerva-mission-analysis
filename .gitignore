@@ -1,7 +1,19 @@
+# IDE
+.vscode/
+.idea/
 
-.vscode/extensions.json
+# Python
 *.pyc
-/Minerva_RP/__pycache__
-dispersion_analysis_outputs
-Dati_lut/*
-Dati_lut\*
+__pycache__/
+.venv/
+venv/
+.env
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Simulation outputs
+dispersion_analysis_outputs/
+Dati_lut/
